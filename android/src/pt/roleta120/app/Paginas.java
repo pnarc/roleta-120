@@ -2,6 +2,7 @@ package pt.roleta120.app;
 
 import android.content.Context;
 import org.json.JSONObject;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,6 +12,8 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Ficheiros da página. Vêm dentro do APK e podem ser substituídos por uma versão mais recente
@@ -24,20 +27,27 @@ class Paginas {
     private final Context ctx;
     private final String origem;
     private final File nova;
+    // Conteúdo da versão descarregada, em memória para a troca seguinte não apagar o que está em uso.
+    private final Map<String, byte[]> emUso = new HashMap<String, byte[]>();
     private boolean usarNova;
 
     Paginas(Context c, String origem) {
         ctx = c.getApplicationContext();
         this.origem = origem;
         nova = new File(ctx.getFilesDir(), "pagina");
-        usarNova = versao(nova) > versaoDoApk();
+        if (versao(nova) > versaoDoApk()) {
+            try {
+                for (String nome : TROCAVEIS) emUso.put(nome, ler(new FileInputStream(new File(nova, nome))));
+                usarNova = true;
+            } catch (IOException e) { emUso.clear(); }
+        }
     }
 
     /** Abre um ficheiro da página, ou null se não existir. */
     InputStream abrir(String nome) {
         if (nome.contains("..")) return null;
         try {
-            if (usarNova && trocavel(nome)) return new FileInputStream(new File(nova, nome));
+            if (emUso.containsKey(nome)) return new ByteArrayInputStream(emUso.get(nome));
             return ctx.getAssets().open("www/" + nome);
         } catch (IOException e) { return null; }
     }
@@ -68,11 +78,6 @@ class Paginas {
         } finally {
             apagar(temp);
         }
-    }
-
-    private static boolean trocavel(String nome) {
-        for (String t : TROCAVEIS) if (t.equals(nome)) return true;
-        return false;
     }
 
     private int versaoDoApk() {
