@@ -1,6 +1,6 @@
 # Roleta 120
 
-App para registar rodadas de roleta europeia (0 a 36) em sessões de 120, organizadas por dias. Depois de cada número mostra 5 números, do mais para o menos provável segundo o que foi registado.
+App para registar rodadas de roleta europeia (0 a 36) em sessões de 120, organizadas por dias. Depois de cada número mostra 9 números, do mais para o menos provável segundo o que foi registado.
 
 Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipótese de acertar, e a app compara sempre os acertos com o acaso.
 

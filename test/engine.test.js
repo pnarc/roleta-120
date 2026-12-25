@@ -8,10 +8,10 @@ const sessions = (k, f) => Array.from({ length: k }, (_, i) => ({ id: 's' + i, n
 
 test('sem dados não há previsão', () => assert.deepEqual(R.replay([]).next, []));
 
-test('dá 5 números diferentes, por ordem, e as probabilidades somam 1', () => {
+test('dá 9 números diferentes, por ordem, e as probabilidades somam 1', () => {
   const r = R.replay(sessions(2, () => rnd() * 37 | 0));
-  assert.equal(new Set(r.next.map(x => x.n)).size, 5);
-  for (let i = 1; i < 5; i++) assert.ok(r.next[i].p <= r.next[i - 1].p + 1e-12);
+  assert.equal(new Set(r.next.map(x => x.n)).size, 9);
+  for (let i = 1; i < 9; i++) assert.ok(r.next[i].p <= r.next[i - 1].p + 1e-12);
   assert.ok(Math.abs(r.mix.reduce((a, b) => a + b) - 1) < 1e-9);
 });
 
@@ -31,5 +31,5 @@ test('aprende com uma roleta viciada', () => {
 
 test('numa roleta justa fica perto do acaso', () => {
   const r = R.replay(sessions(100, () => rnd() * 37 | 0));
-  assert.ok(Math.abs(r.hits / r.tested - R.CHANCE) < 0.0125);
+  assert.ok(Math.abs(r.hits / r.tested - R.CHANCE) < 0.016);
 });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8">
 <title>Roleta 120</title>
-<meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 5 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Cada pessoa tem a sua conta e as suas sessões. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
+<meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 9 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Cada pessoa tem a sua conta e as suas sessões. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="fonts.css">
 <style>
@@ -25,18 +25,17 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .bar{height:6px;background:var(--deep);border-radius:3px;overflow:hidden;margin:6px 0 12px}
 .bar i{display:block;height:100%;background:var(--ivory)}
 #msg{background:var(--ivory);color:#12261c;padding:10px 16px;font-size:15px;text-align:center}
-.top{display:grid;grid-template-columns:1.5fr 1.25fr 1.08fr .95fr .85fr;gap:6px;align-items:end;list-style:none;margin:0;padding:0}
-.top li{text-align:center}
-.top .num{display:grid;place-items:center;color:#fff;border:2px solid var(--ivory);border-radius:8px}
-.top li:nth-child(1) .num{height:100px;font-size:72px}.top li:nth-child(2) .num{height:84px;font-size:56px}
-.top li:nth-child(3) .num{height:72px;font-size:46px}.top li:nth-child(4) .num{height:62px;font-size:38px}
-.top li:nth-child(5) .num{height:54px;font-size:32px}
-.top span{display:block;font-size:14px;margin-top:3px;color:var(--soft)}
+.top{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px 0;margin:0 -3px;padding:0;list-style:none}
+.top li{text-align:center;grid-column:span 4;padding:0 3px}
+.top li:nth-child(-n+4){grid-column:span 5}
+.top .num{display:grid;place-items:center;color:#fff;border:2px solid var(--ivory);border-radius:8px;height:46px;font-size:30px}
+.top li:nth-child(-n+4) .num{height:64px;font-size:46px}
+.top span{display:block;font-size:13px;line-height:1.3;margin-top:2px;white-space:nowrap;color:var(--soft)}
 .blank{border:2px dashed var(--line);border-radius:8px;padding:22px 16px;text-align:center}
 .note{margin:6px 0 8px;line-height:1.3}
 #last{font-weight:600}
 .pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid var(--ivory);border-radius:8px;overflow:hidden;gap:1.5px;background:var(--ivory)}
-.pad button{min-height:46px;color:#fff;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0}
+.pad button{min-height:42px;color:#fff;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0}
 .pad button:first-child{grid-column:1/-1}
 .pad button:active{background:var(--ivory);color:#111}
 .pad button:disabled{opacity:.55}
@@ -116,7 +115,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
       <button class="btn line" id="adddone" style="margin-top:10px">Concluir</button>
     </div>
     <div class="cells" id="cells"></div>
-    <p class="small" id="tip">Toca num número para o corrigir. Contorno amarelo: estava nos 5.</p>
+    <p class="small" id="tip">Toca num número para o corrigir. Contorno amarelo: estava nos 9.</p>
     <div class="box" id="edit" hidden><p id="et" style="font-weight:600;margin-bottom:10px"></p><div id="pad2" class="pad"></div>
       <div class="row" style="margin-top:10px"><button class="btn line" id="ins" aria-pressed="false">Inserir antes</button><button class="btn line" id="del">Apagar número</button><button class="btn line" id="esc">Fechar</button></div></div>
     <div class="row" style="margin-top:18px"><label for="date">Dia</label><input type="date" id="date"><button class="btn" id="cont">Continuar esta sessão</button></div>
@@ -225,7 +224,7 @@ function spin(n){
   if(!ready)return;if(!cur())newSession();
   const s=cur();if(s.nums.length>=R.MAX)return;
   const had=res.next.map(x=>x.n),k=had.indexOf(n)+1;
-  flash=!had.length?`Saiu o ${n}.`:k?`Saiu o ${n}. Estava em ${k}.º lugar.`:`Saiu o ${n}. Não estava nos 5.`;
+  flash=!had.length?`Saiu o ${n}.`:k?`Saiu o ${n}. Estava em ${k}.º lugar.`:`Saiu o ${n}. Não estava nos 9.`;
   store.set(ACT,active);change(s,[...s.nums,n]);
 }
 function undo(){const s=cur();if(!s||!s.nums.length)return;flash=`Anulado o ${s.nums.at(-1)}.`;change(s,s.nums.slice(0,-1))}
@@ -275,9 +274,9 @@ function renderPlay(){
   $('prog').style.width=len/R.MAX*100+'%';
   $('new1').hidden=!ready||!s||!(full||(len&&s.dia!==today()));
   const box=$('top');box.replaceChildren();
-  if(ready&&res.next.length){const ol=el('ol','top');ol.setAttribute('aria-label','5 números, do mais para o menos provável');
-    res.next.forEach(({n,p},i)=>{const li=el('li');li.append(el('div','num '+col(n),n),el('span','',pct(p)));ol.append(li)});box.append(ol)}
-  else box.append(el('p','blank',ready?'Toca no primeiro número que sair. Os 5 números aparecem aqui.'+(offline&&!me.isOwner?' Ficam guardados só neste aparelho.':''):'A carregar as sessões'));
+  if(ready&&res.next.length){const ol=el('ol','top');ol.setAttribute('aria-label','9 números, do mais para o menos provável');
+    res.next.forEach(({n,p},i)=>{const li=el('li');li.append(el('div','num '+col(n),n),el('span','',`${i+1}.º ${pct(p)}`));ol.append(li)});box.append(ol)}
+  else box.append(el('p','blank',ready?'Toca no primeiro número que sair. Os 9 números aparecem aqui.'+(offline&&!me.isOwner?' Ficam guardados só neste aparelho.':''):'A carregar as sessões'));
   $('last').textContent=full?'Chegaste às 120 rodadas. Começa uma nova sessão.':flash||'Que número saiu?';
   lock($('pad'),!ready||full);$('undo').disabled=!ready||!len;
   const strip=$('strip');strip.replaceChildren();
@@ -326,12 +325,12 @@ function renderDetail(s){
 function renderLearn(){
   const{tested:n,hits:h}=res,e=n*R.CHANCE,z=n?(h-e)/Math.sqrt(n*R.CHANCE*(1-R.CHANCE)):0;
   $('lt').textContent=n?`${plural(h,'acerto','acertos')} em ${plural(n,'rodada','rodadas')}`:'A aprendizagem começa na 2.ª rodada';
-  $('lp').textContent=!n?'Cada número que registas ensina a app. Aqui vês se os 5 números acertam mais do que 5 escolhidos à sorte.':
+  $('lp').textContent=!n?'Cada número que registas ensina a app. Aqui vês se os 9 números acertam mais do que 9 escolhidos à sorte.':
     n<120?'Ainda são poucas rodadas para tirar conclusões.':
     Math.abs(z)<2?'A diferença está dentro do que o acaso costuma dar.':
     z>0?'Está acima do habitual, mas o acaso também dá desvios assim de vez em quando.':'Está abaixo do habitual. O acaso também dá desvios assim de vez em quando.';
   const cmp=$('cmp');cmp.replaceChildren();
-  if(n)for(const[t,v,c]of[['Os 5 números da app',h/n,'track h'],['5 números à sorte',R.CHANCE,'track']]){const d=el('div');const k=el('span',c),i=el('i');i.style.width=Math.min(100,v/.4*100)+'%';k.append(i);d.append(el('span','',t),el('strong','',pct(v)),k);cmp.append(d)}
+  if(n)for(const[t,v,c]of[['Os 9 números da app',h/n,'track h'],['9 números à sorte',R.CHANCE,'track']]){const d=el('div');const k=el('span',c),i=el('i');i.style.width=Math.min(100,v/.7*100)+'%';k.append(i);d.append(el('span','',t),el('strong','',pct(v)),k);cmp.append(d)}
   const m=$('mets');m.replaceChildren();
   for(const x of[...res.methods].sort((a,b)=>b.weight-a.weight)){const d=el('div','met'),k=el('span','track'),i=el('i');i.style.width=x.weight*100+'%';k.append(i);
     d.append(el('b','',x.name),el('b','',pct(x.weight,0)),k,el('span','small',x.desc+(n&&x.id!=='acaso'?` Sozinho acertava ${pct(x.hits/n)}.`:'')));m.append(d)}
