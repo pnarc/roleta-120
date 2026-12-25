@@ -24,6 +24,7 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
 .bar{height:6px;background:var(--deep);border-radius:3px;overflow:hidden;margin:6px 0 12px}
 .bar i{display:block;height:100%;background:var(--ivory)}
+#upd{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--deep);padding:8px 16px;font-weight:600}
 #msg{background:var(--ivory);color:#12261c;padding:10px 16px;font-size:15px;text-align:center}
 .top{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:6px 0;margin:0 -3px;padding:0;list-style:none}
 .top li{text-align:center;grid-column:span 4;padding:0 3px}
@@ -82,6 +83,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 @media(min-width:680px){.cols,.play{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.pad button{min-height:52px}}
 </style></head><body>
 <div id="msg" role="status" hidden></div>
+<div id="upd" hidden><span id="updt"></span><button class="btn" id="updb">Atualizar</button></div>
 <main>
 <section id="v-jogar" class="wrap">
   <div class="head"><div><h1 id="title">Roleta 120</h1><p class="small" id="count">A carregar as sessões</p></div>
@@ -144,12 +146,15 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
     <label for="bin" style="margin-top:16px">Dados copiados do outro lado</label><textarea id="bin" autocomplete="off" spellcheck="false"></textarea>
     <button class="btn line" id="bjoin" style="margin-top:10px">Juntar aos meus</button>
     <p id="bok" role="status" style="margin-top:10px"></p></div>
+  <div class="box" style="max-width:560px"><h3>Versão da app</h3><p class="small" id="vn" style="margin:6px 0 12px"></p>
+    <button class="btn" id="vb" hidden>Procurar atualização</button><p id="vr" role="status" style="margin-top:10px"></p></div>
 </section>
 </main>
 <nav aria-label="Secções"><a href="#jogar">Jogar</a><a href="#sessoes">Sessões</a><a href="#aprender">Aprender</a><a href="#conta">Conta</a></nav>
 <script src="engine.js"></script>
 <script>
 {
+const VERSAO=3;
 const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
 // As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
 let KEY='roleta120-por-guardar', ACT='roleta120-ativa', PATH='sessoes';
@@ -369,6 +374,25 @@ function joinData(){
   flash='';putAll(out);$('bin').value='';
   $('bok').textContent=out.length?`${plural(out.length,'sessão junta','sessões juntas')} às tuas.`:'Já tinhas todas estas sessões.';
 }
+/* atualizações: o botão precisa do APK 1.2 ou mais recente */
+const UP=window.Atualizador;let novidade='';
+function setUpdate(kind){novidade=kind;$('upd').hidden=!kind;$('updt').textContent=kind==='apk'?'Há um APK novo.':'Há uma versão nova.';$('updb').textContent=kind==='apk'?'Descarregar':'Atualizar';
+  $('vb').textContent=kind==='apk'?'Descarregar o APK novo':kind?'Atualizar agora':'Procurar atualização'}
+function runUpdate(){
+  if(novidade==='apk'){UP.descarregarApk();$('vr').textContent='Quando a descarga acabar, abre o ficheiro e instala por cima, sem desinstalares a app.';return}
+  if(novidade){store.set('roleta120-atualizada','1');UP.aplicar();return}
+  $('vb').disabled=true;$('vr').textContent='A procurar...';UP.procurar();
+}
+window.aoProcurar=(r,asked)=>{
+  $('vb').disabled=false;if(r==='nova'||r==='apk')setUpdate(r);
+  if(!asked)return;
+  if(r==='nova'){runUpdate();return}
+  $('vr').textContent=r==='apk'?'Há um APK novo para instalar.':r==='igual'?'Já tens a versão mais recente.':'Não consegui atualizar agora. Confirma se tens internet e tenta outra vez daqui a uns minutos.';
+};
+$('vn').textContent=`Versão ${VERSAO}`+(UP?`, APK ${UP.apk()}.`:APK?'. Para atualizar, fecha a app por completo e volta a abrir. O botão de atualizar vem no APK 1.2.':'. Esta página atualiza-se sozinha. Se vires uma versão antiga, fecha-a e volta a abrir.');
+$('vb').hidden=!UP;$('vb').onclick=$('updb').onclick=runUpdate;
+if(UP){if(store.get('roleta120-atualizada')==='1'){store.set('roleta120-atualizada','');$('vr').textContent=`App atualizada para a versão ${VERSAO}.`}
+  if(UP.pendente())setUpdate('nova')}
 const views=['jogar','sessoes','aprender','conta'];
 const view=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
 function go(v){if(view()!==v)location.hash=v;else render()}
