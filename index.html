@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8">
 <title>Roleta 120</title>
-<meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 5 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
+<meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 5 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Cada pessoa tem a sua conta e as suas sessões. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -59,7 +59,7 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .cal button:disabled{background:none;opacity:.4;cursor:default}
 .month{display:flex;justify-content:space-between;align-items:center;margin-top:12px;max-width:560px}
 .month .btn{width:48px;padding:0;font-size:22px}
-textarea,select{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--felt);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea,select,#nome{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--felt);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
 textarea{min-height:92px;display:block;resize:vertical}
 summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
 label{display:block;margin:0 0 4px}
@@ -132,12 +132,21 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
     <div id="mets"></div></div>
   <div><h3>Quantas vezes saiu cada número</h3><p class="small" style="margin-top:4px">Pela ordem da roda, em todas as sessões.</p><svg id="wheel" viewBox="-200 -200 400 400" role="img"></svg></div></div>
 </section>
+<section id="v-conta" class="wrap" hidden>
+  <h2 id="ct">Conta</h2><p class="small" id="cs" style="margin-top:4px"></p>
+  <form class="box" id="cform" style="max-width:560px"><label for="nome">O teu nome</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="nome" maxlength="40" autocomplete="nickname" style="flex:1"><button class="btn" id="csave">Guardar</button></div>
+    <p class="small" id="cok" role="status" style="margin-top:8px"></p></form>
+  <h3 id="cw"></h3><p id="cd" style="margin-top:6px;max-width:62ch"></p>
+</section>
 </main>
-<nav aria-label="Secções"><a href="#jogar">Jogar</a><a href="#sessoes">Sessões</a><a href="#aprender">Aprendizagem</a></nav>
+<nav aria-label="Secções"><a href="#jogar">Jogar</a><a href="#sessoes">Sessões</a><a href="#aprender">Aprender</a><a href="#conta">Conta</a></nav>
 <script src="engine.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), R=window.Roleta, KEY='roleta120-por-guardar', ACT='roleta120-ativa';
+const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
+// As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
+let KEY='roleta120-por-guardar', ACT='roleta120-ativa', PATH='sessoes';
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const col=n=>n===0?'z':RED.has(n)?'r':'b';
 const pct=(v,d=1)=>(v*100).toFixed(d).replace('.',',')+'%';
@@ -148,16 +157,24 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 
 const S=new Map();        // sessões: id -> {id,dia,criada,nums}
 let dirty={};             // alterações por guardar: id -> sessão, ou null se apagada
-let active=store.get(ACT), open=null, sel=-1, inserting=false;
-let adding=false, note='', day=null, cy=0, cm=0, ready=false, db=null, offline=false, stale=false, failed='', res=null, flash='';
+let active=null, open=null, sel=-1, inserting=false;
+let adding=false, note='', day=null, cy=0, cm=0, ready=false, db=null, me={id:null,name:'',isOwner:false}, known=false, nome='', offline=false, stale=false, failed='', res=null, flash='';
 
 const clean=(id,d)=>{if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||!Array.isArray(d.nums))return null;
   return{id,dia:d.dia,criada:Number(d.criada)||0,passada:d.passada===true,nums:d.nums.filter(n=>Number.isInteger(n)&&n>=0&&n<37).slice(0,R.MAX)}};
-try{const o=JSON.parse(store.get(KEY)||'{}');for(const k in o){if(o[k]===null)dirty[k]=null;else{const c=clean(k,o[k]);if(c)dirty[k]=c}}}catch{}
+// PERFIL é um documento ao lado das sessões, só com o nome escolhido.
+const PERFIL='perfil', cleanName=d=>d&&typeof d.nome==='string'?d.nome.slice(0,40):null;
+function openAccount(suffix){
+  KEY+=suffix;ACT+=suffix;active=store.get(ACT);
+  try{const o=JSON.parse(store.get(KEY)||'{}');for(const k in o){if(o[k]===null)dirty[k]=null;
+    else if(k===PERFIL){const n=cleanName(o[k]);if(n!==null)dirty[k]={nome:n}}
+    else{const c=clean(k,o[k]);if(c)dirty[k]=c}}}catch{}
+  known=true;applyDirty();compute();restore();
+}
 
 const sorted=()=>[...S.values()].sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:a.criada-b.criada);
 const cur=()=>S.get(active);
-function applyDirty(){for(const k in dirty)dirty[k]===null?S.delete(k):S.set(k,dirty[k])}
+function applyDirty(){for(const k in dirty)if(k===PERFIL)nome=dirty[k].nome;else dirty[k]===null?S.delete(k):S.set(k,dirty[k])}
 function pickActive(){if(!S.has(active)){let best=null;for(const s of S.values())if(!s.passada&&(!best||s.criada>best.criada))best=s;active=best?best.id:null}}
 function compute(){pickActive();const l=sorted().filter(s=>s.id!==active);l.push(cur()||{id:'',nums:[]});res=R.replay(l)}
 
@@ -169,18 +186,19 @@ let localOk=true;function saveLocal(){localOk=store.set(KEY,JSON.stringify(dirty
 async function sync(){
   if(busy||!db||offline)return;const id=Object.keys(dirty)[0];if(!id)return;
   busy=true;const v=dirty[id];
-  try{const ref=db.doc('sessoes/'+id);
-    if(v===null)await ref.delete();else await ref.set({dia:v.dia,criada:v.criada,nums:v.nums,...(v.passada?{passada:true}:{})});
+  try{const ref=db.doc(PATH+'/'+id);
+    if(v===null)await ref.delete();else if(id===PERFIL)await ref.set({nome:v.nome});else await ref.set({dia:v.dia,criada:v.criada,nums:v.nums,...(v.passada?{passada:true}:{})});
     if(dirty[id]===v){delete dirty[id];saveLocal()}wait=0;failed='';
   }catch(e){const c=e&&e.code;
-    if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed')offline=true;
+    if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'||(!me.isOwner&&c==='invalid_argument'))offline=true; // sem escrita aqui: fica no aparelho
     else{failed=c==='quota_exceeded'?'O espaço para guardar está cheio. Apaga sessões antigas.':'Há números por guardar. A tentar de novo.';wait=Math.min(60000,(wait||2000)*2)}}
-  busy=false;message();clearTimeout(timer);if(Object.keys(dirty).length&&!offline)timer=setTimeout(sync,wait);
+  busy=false;if(offline||view()==='conta')render();else message();clearTimeout(timer);if(Object.keys(dirty).length&&!offline)timer=setTimeout(sync,wait);
 }
 addEventListener('online',()=>{wait=0;sync()});
 function message(){
   let t=failed;
-  if(offline)t=localOk?'Sem ligação ao armazenamento. Os números novos ficam só neste aparelho.':'Sem ligação ao armazenamento. Os números perdem-se ao fechar a página.';
+  if(offline&&!me.isOwner)t=localOk?'':'Este navegador não deixa guardar. Os números perdem-se ao fechar a página.';
+  else if(offline)t=localOk?'Sem ligação ao armazenamento. Os números novos ficam só neste aparelho.':'Sem ligação ao armazenamento. Os números perdem-se ao fechar a página.';
   else if(!t&&stale)t='Ainda sem resposta do armazenamento. Podem faltar sessões na lista.';
   $('msg').textContent=t;$('msg').hidden=!t;
 }
@@ -249,7 +267,7 @@ function renderPlay(){
   const box=$('top');box.replaceChildren();
   if(ready&&res.next.length){const ol=el('ol','top');ol.setAttribute('aria-label','5 números, do mais para o menos provável');
     res.next.forEach(({n,p},i)=>{const li=el('li');li.append(el('div','num '+col(n),n),el('span','',pct(p)));ol.append(li)});box.append(ol)}
-  else box.append(el('p','blank',ready?'Toca no primeiro número que sair. Os 5 números aparecem aqui.':'A carregar as sessões'));
+  else box.append(el('p','blank',ready?'Toca no primeiro número que sair. Os 5 números aparecem aqui.'+(offline&&!me.isOwner?' Ficam guardados só neste aparelho.':''):'A carregar as sessões'));
   $('last').textContent=full?'Chegaste às 120 rodadas. Começa uma nova sessão.':flash||'Que número saiu?';
   lock($('pad'),!ready||full);$('undo').disabled=!ready||!len;
   const strip=$('strip');strip.replaceChildren();
@@ -314,15 +332,26 @@ function renderLearn(){
   g+=`<text y="6" text-anchor="middle" font-size="40" font-weight="700" fill="#f8f3e4" font-family="Barlow Condensed,Arial Narrow,sans-serif">${res.spins}</text><text y="26" text-anchor="middle" font-size="15" fill="#cfe3d6" font-family="Barlow,sans-serif">rodadas</text>`;
   $('wheel').innerHTML=g;$('wheel').setAttribute('aria-label','Saídas por número: '+res.total.map((c,i)=>`${i}: ${c}`).join(', '));
 }
-const views=['jogar','sessoes','aprender'];
+function renderAccount(){
+  const n=nome||me.name;$('ct').textContent=n?`Conta de ${n}`:'Conta';
+  let q=0,k=0;for(const s of S.values())if(s.nums.length){k++;q+=s.nums.length}
+  $('cs').textContent=ready?`${plural(k,'sessão','sessões')}, ${plural(q,'rodada registada','rodadas registadas')}`:'A carregar a conta';
+  if(!typed&&document.activeElement!==$('nome'))$('nome').value=n;$('csave').disabled=!ready;
+  const local=ready&&offline;
+  $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta Claude';
+  $('cd').textContent=!ready?'':(local?'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
+}
+const views=['jogar','sessoes','aprender','conta'];
 const view=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
 function go(v){if(view()!==v)location.hash=v;else render()}
 function render(){
   const v=view();for(const x of views)$('v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn})[v]();message();
+  ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn,conta:renderAccount})[v]();message();
 }
 
+let typed=false;$('nome').oninput=()=>{typed=true;$('cok').textContent=''};
+$('cform').onsubmit=e=>{e.preventDefault();if(!ready)return;nome=$('nome').value.trim();typed=false;dirty[PERFIL]={nome};saveLocal();render();sync();$('cok').textContent=localOk?'Nome guardado.':'Não foi possível guardar o nome.'};
 makePad($('pad'),spin);makePad($('pad2'),fix);
 $('undo').onclick=undo;$('new1').onclick=$('new2').onclick=newSession;
 $('back').onclick=()=>{closeDetail();render();scrollTo(0,0)};
@@ -340,21 +369,33 @@ $('rm').onclick=()=>{$('rmbox').hidden=false};$('rmno').onclick=()=>{$('rmbox').
 $('rmyes').onclick=()=>{const id=open;setDay(S.get(id).dia);open=null;adding=false;flash='';$('rmbox').hidden=true;put(id,null)};
 addEventListener('hashchange',()=>{closeDetail();render();scrollTo(0,0)});
 
-applyDirty();compute();
-const hot=window.claude&&claude.hot;
-hot?.snapshot?.(()=>({open,adding,day,cy,cm,draft:open&&S.get(open)&&!S.get(open).nums.length?S.get(open):null,t:$('ptext').value,o:$('pord').value,p:$('pdet').open}));
-hot?.ready?.(d=>{if(!d||!d.day)return;({day,cy,cm,adding}=d);open=d.open;const c=d.draft&&clean(d.draft.id,d.draft);if(c&&!S.has(c.id)){S.set(c.id,c);compute()}
-  $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;render()});
-render();
+/* arranque: primeiro saber de quem é a conta, só depois abrir os dados */
+const hot=window.claude&&claude.hot;let saved=null;
+hot?.snapshot?.(()=>known?{open,adding,day,cy,cm,draft:open&&S.get(open)&&!S.get(open).nums.length?S.get(open):null,t:$('ptext').value,o:$('pord').value,p:$('pdet').open,n:typed?$('nome').value:null}:saved||{});
+hot?.ready?.(d=>{saved=d;if(known)restore()});
+function restore(){const d=saved;saved=null;if(!d||!d.day)return;({day,cy,cm,adding}=d);open=d.open;const c=d.draft&&clean(d.draft.id,d.draft);if(c&&!S.has(c.id)){S.set(c.id,c);compute()}
+  $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;if(typeof d.n==='string'){typed=true;$('nome').value=d.n}render()}
+compute();render();
 (async()=>{
-  const slow=setTimeout(()=>{stale=true;ready=true;render()},10000);
+  const slow=setTimeout(()=>{stale=true;if(known)ready=true;render()},10000);
   const lost=()=>{clearTimeout(slow);offline=true;stale=false;ready=true;render()};
+  let user=null;
+  try{if(window.claude&&claude.use){user=await claude.use('user');if(user)me=await user.me()}}catch{}
+  // Sem resposta sobre a pessoa, volta à última conta usada neste navegador.
+  let suffix=me.isOwner?'':':'+(me.id||'visitante');
+  if(user)store.set(WHO,me.isOwner?'dono':suffix);
+  else{const w=store.get(WHO);if(w==='dono'){suffix='';me={...me,isOwner:true}}else if(w)suffix=w}
+  if(!me.isOwner)PATH='data/users/'+me.id;
+  openAccount(suffix);
+  if(stale)ready=true;render();
   try{db=window.claude&&claude.use?await claude.use('db'):null}catch{}
-  if(!db)return lost();
-  db.collection('sessoes').onSnapshot(q=>{
+  if(!db||(!me.isOwner&&!me.id))return lost();
+  db.collection(PATH).onSnapshot(q=>{
     const keep=[...S.values()].filter(s=>!s.nums.length);
-    S.clear();for(const d of q.docs){const c=clean(d.id,d.data());if(c)S.set(d.id,c)}
+    S.clear();for(const d of q.docs){if(d.id===PERFIL){nome=cleanName(d.data())||'';continue}const c=clean(d.id,d.data());if(c)S.set(d.id,c)}
     for(const s of keep)if(!S.has(s.id)&&(s.id===active||s.id===open))S.set(s.id,s);
+    // Primeira visita de outra pessoa: criar o perfil mostra logo se ela pode guardar na conta ou só no aparelho.
+    if(!me.isOwner&&!q.metadata.fromCache&&!offline&&!(PERFIL in dirty)&&!q.docs.some(d=>d.id===PERFIL))dirty[PERFIL]={nome};
     applyDirty();
     if(!q.metadata.fromCache){clearTimeout(slow);stale=false;ready=true}
     compute();render();sync();

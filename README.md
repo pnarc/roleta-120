@@ -10,9 +10,17 @@ Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipót
 - `engine.js`: cálculo. Combina 8 métodos e ajusta o peso de cada um a cada número, usando todas as sessões.
 - `test/engine.test.js`: testes do cálculo. Correr com `node --test`.
 
-## Onde corre e onde ficam os números
+## Contas e dados
 
-A app corre como página privada no claude.ai e guarda lá as sessões. Os números registados não estão neste repositório. Aberto fora do claude.ai, o `index.html` guarda os números só no navegador.
+A app corre como página no claude.ai. Cada pessoa tem as suas sessões e o seu cálculo:
+
+- Dono: coleção `sessoes`, que só ele lê e escreve.
+- Outras pessoas com permissão para guardar: `data/users/<id>`, que só a própria lê e escreve.
+- Visitantes sem conta Claude, ou sem permissão para guardar: só no navegador do aparelho.
+
+A app não pede nem guarda palavras-passe. Os números registados não estão neste repositório.
+
+Capacidades declaradas na página: `db` com as regras `{path:"",read:"owner",write:"owner"}` e `{path:"data/users/{self}",read:"view",write:"interact"}`, `user` com `profile`, e `ui`.
 
 ## Atualizações
 
