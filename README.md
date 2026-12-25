@@ -8,6 +8,8 @@ Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipót
 
 - `index.html`: ecrãs, calendário e gravação.
 - `engine.js`: cálculo. Combina 8 métodos e ajusta o peso de cada um a cada número, usando todas as sessões.
+- `fonts.css`, `fonts/`: letra Barlow (licença SIL OFL).
+- `android/`: app para Android. `versao.json`: versão da página que a app Android usa.
 - `test/engine.test.js`: testes do cálculo. Correr com `node --test`.
 
 ## Contas e dados
@@ -22,6 +24,14 @@ A app não pede nem guarda palavras-passe. Os números registados não estão ne
 
 Capacidades declaradas na página: `db` com as regras `{path:"",read:"owner",write:"owner"}` e `{path:"data/users/{self}",read:"view",write:"interact"}`, `user` com `profile`, e `ui`.
 
+## App para Android
+
+O APK leva a página dentro e funciona sem internet. Os números ficam só no telemóvel. Para os passar entre a página web e o APK, usar "Passar os dados para outro sítio" no separador Conta.
+
+`android/construir.sh` cria e assina o APK. A chave de assinatura não está neste repositório: sem ela não é possível instalar versões novas por cima da atual.
+
 ## Atualizações
 
-Quando a página recebe uma versão nova no claude.ai, a app aberta recarrega sozinha. Uma alteração feita só neste repositório não chega à app: tem de ser também colocada na página.
+- **Página no claude.ai:** a app aberta recarrega sozinha quando a página recebe uma versão nova. Uma alteração feita só neste repositório não chega lá.
+- **APK:** ao abrir, procura `versao.json` no ramo `main` deste repositório. Se for mais recente, descarrega `index.html`, `engine.js` e `fonts.css`, confirma as somas SHA-256 e usa-os na abertura seguinte. Só funciona com o repositório público. Depois de mudar um destes ficheiros, correr `android/versao.sh <número seguinte>`.
+- **Parte nativa do APK** (`android/`): exige instalar um APK novo, com `versionCode` maior e a mesma chave.

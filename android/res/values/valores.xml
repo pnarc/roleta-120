@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Roleta 120</string>
+    <color name="pano">#0c5a3c</color>
+    <color name="fundo">#083f2a</color>
+    <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pano</item>
+        <item name="android:statusBarColor">@color/pano</item>
+        <item name="android:navigationBarColor">@color/fundo</item>
+        <item name="android:colorAccent">#12a05f</item>
+    </style>
+</resources>
