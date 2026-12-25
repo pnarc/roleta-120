@@ -1,7 +1,7 @@
 // Motor de cálculo da roleta (0 a 36). Percorre todas as rodadas por ordem e,
 // em cada uma, faz a previsão ANTES de ver o número que saiu.
 (function (root) {
-  const N = 37, CHANCE = 5 / N, MAX = 120;
+  const N = 37, PICKS = 9, CHANCE = PICKS / N, MAX = 120;
   const WHEEL = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
   const POS = []; WHEEL.forEach((n, i) => { POS[n] = i; });
   const METHODS = [
@@ -47,14 +47,14 @@
       s.mix[n] = v;
     }
   }
-  // Os 5 maiores. Empates: mais saídas no total, depois o que saiu há menos tempo.
-  function top5(s, p) {
+  // Os PICKS maiores. Empates: mais saídas no total, depois o que saiu há menos tempo.
+  function best(s, p) {
     const better = (a, b) => Math.abs(p[a] - p[b]) > 1e-12 ? p[a] > p[b]
       : s.total[a] !== s.total[b] ? s.total[a] > s.total[b] : s.seen[a] > s.seen[b];
     const out = [];
     for (let n = 0; n < N; n++) {
       let k = out.length; while (k > 0 && better(n, out[k - 1])) k--;
-      if (k < 5) { out.splice(k, 0, n); if (out.length > 5) out.pop(); }
+      if (k < PICKS) { out.splice(k, 0, n); if (out.length > PICKS) out.pop(); }
     }
     return out;
   }
@@ -79,9 +79,9 @@
         predict(s);
         let rank = null; // null: ainda não havia dados para prever
         if (s.spins > 0) {
-          rank = top5(s, s.mix).indexOf(x) + 1;
+          rank = best(s, s.mix).indexOf(x) + 1;
           out.tested++; if (rank) out.hits++;
-          for (let m = 1; m < M; m++) if (top5(s, s.P[m]).includes(x)) hits[m]++;
+          for (let m = 1; m < M; m++) if (best(s, s.P[m]).includes(x)) hits[m]++;
         }
         list.push(rank);
         learn(s, x);
@@ -89,11 +89,11 @@
     }
     if (!sessions.length) startSession(s);
     predict(s);
-    out.next = s.spins ? top5(s, s.mix).map(n => ({ n, p: s.mix[n] })) : [];
+    out.next = s.spins ? best(s, s.mix).map(n => ({ n, p: s.mix[n] })) : [];
     out.mix = Array.from(s.mix); out.spins = s.spins; out.total = Array.from(s.total);
     out.methods = METHODS.map((m, i) => ({ ...m, weight: s.w[i], hits: hits[i] }));
     return out;
   }
-  const api = { N, MAX, CHANCE, WHEEL, METHODS, replay };
+  const api = { N, MAX, PICKS, CHANCE, WHEEL, METHODS, replay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Roleta = api;
 })(typeof self !== 'undefined' ? self : this);
