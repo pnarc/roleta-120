@@ -1,4 +1,5 @@
 *.jks
 *.keystore
 *.apk
+!apk/Roleta-120.apk
 *.idsig

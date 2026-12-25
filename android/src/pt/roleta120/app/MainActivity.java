@@ -1,8 +1,12 @@
 package pt.roleta120.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -15,7 +19,10 @@ public class MainActivity extends Activity {
     // Endereço interno: ".invalid" nunca existe na internet, a página vem sempre do telemóvel.
     static final String SITIO = "roleta120.invalid";
     WebView web;
-    Paginas paginas;
+    static final String APK = "https://github.com/pnarc/roleta-120/raw/main/apk/Roleta-120.apk";
+    private static final long INTERVALO = 30 * 60 * 1000;
+    volatile Paginas paginas;
+    private long ultimaProcura;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -27,12 +34,66 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.addJavascriptInterface(new Cofre(this), "Cofre");
+        web.addJavascriptInterface(new Atualizador(this), "Atualizador");
         web.setWebViewClient(new Cliente());
         setContentView(web);
         web.loadUrl("https://" + SITIO + "/");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        long agora = SystemClock.elapsedRealtime();
+        if (ultimaProcura == 0 || agora - ultimaProcura > INTERVALO) {
+            ultimaProcura = agora;
+            procurar(false);
+        }
+    }
+
+    /** Procura em segundo plano. Sem pedido da pessoa, só avisa a página se houver novidade. */
+    void procurar(final boolean pedido) {
         new Thread(new Runnable() {
-            @Override public void run() { paginas.atualizar(); }
+            @Override public void run() {
+                boolean ligou = paginas.atualizar();
+                final String r = paginas.pendente() ? "nova"
+                        : paginas.apkPublicado() > versaoDoApk() ? "apk" : ligou ? "igual" : "erro";
+                if (pedido || r.equals("nova") || r.equals("apk")) runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (!isDestroyed()) web.evaluateJavascript("window.aoProcurar&&aoProcurar('" + r + "'," + pedido + ")", null);
+                    }
+                });
+            }
         }).start();
+    }
+
+    void aplicar() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (isDestroyed()) return;
+                paginas = new Paginas(MainActivity.this, Paginas.ORIGEM);
+                web.clearCache(true);
+                web.reload();
+            }
+        });
+    }
+
+    void descarregarApk() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(APK))); }
+                catch (ActivityNotFoundException e) { /* sem navegador */ }
+            }
+        });
+    }
+
+    String nomeDoApk() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+        catch (PackageManager.NameNotFoundException e) { return "?"; }
+    }
+
+    int versaoDoApk() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+        catch (PackageManager.NameNotFoundException e) { return 0; }
     }
 
     @Override

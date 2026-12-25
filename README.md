@@ -33,5 +33,7 @@ O APK leva a página dentro e funciona sem internet. Os números ficam só no te
 ## Atualizações
 
 - **Página no claude.ai:** a app aberta recarrega sozinha quando a página recebe uma versão nova. Uma alteração feita só neste repositório não chega lá.
-- **APK:** ao abrir, procura `versao.json` no ramo `main` deste repositório. Se for mais recente, descarrega `index.html`, `engine.js` e `fonts.css`, confirma as somas SHA-256 e usa-os na abertura seguinte. Só funciona com o repositório público. Depois de mudar um destes ficheiros, correr `android/versao.sh <número seguinte>`.
-- **Parte nativa do APK** (`android/`): exige instalar um APK novo, com `versionCode` maior e a mesma chave.
+- **APK:** ao abrir, e no botão "Procurar atualização" do separador Conta, lê `versao.json` no ramo `main` deste repositório. Se for mais recente, descarrega `index.html`, `engine.js` e `fonts.css`, confirma as somas SHA-256 e mostra o botão "Atualizar". Só funciona com o repositório público. Depois de mudar um destes ficheiros, correr `android/versao.sh <número seguinte>`.
+- **Parte nativa do APK** (`android/`): exige instalar um APK novo, com `versionCode` maior e a mesma chave. Pôr o ficheiro em `apk/Roleta-120.apk` e correr `android/versao.sh`: a app avisa e abre a descarga.
+
+APK mais recente: [apk/Roleta-120.apk](https://github.com/pnarc/roleta-120/raw/main/apk/Roleta-120.apk)

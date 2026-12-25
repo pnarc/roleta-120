@@ -30,6 +30,7 @@ class Paginas {
     // Conteúdo da versão descarregada, em memória para a troca seguinte não apagar o que está em uso.
     private final Map<String, byte[]> emUso = new HashMap<String, byte[]>();
     private boolean usarNova;
+    private volatile int apkPublicado;
 
     Paginas(Context c, String origem) {
         ctx = c.getApplicationContext();
@@ -54,13 +55,20 @@ class Paginas {
 
     int versaoAtual() { return usarNova ? versao(nova) : versaoDoApk(); }
 
-    /** Procura uma versão mais recente. Sem rede, ou sem acesso, fica tudo como está. */
-    boolean atualizar() {
+    /** Há uma versão descarregada, mais recente do que a que está a ser mostrada. */
+    boolean pendente() { return versao(nova) > versaoAtual(); }
+
+    /** versionCode do APK mais recente, segundo a última procura (0 se ainda não se sabe). */
+    int apkPublicado() { return apkPublicado; }
+
+    /** Procura uma versão mais recente. Devolve false se não conseguir ligar-se ou descarregar tudo. */
+    synchronized boolean atualizar() {
         File temp = new File(ctx.getFilesDir(), "pagina-temp");
         try {
             byte[] lista = descarregar("versao.json");
             JSONObject o = new JSONObject(new String(lista, "UTF-8"));
-            if (o.getInt("versao") <= Math.max(versao(nova), versaoDoApk())) return false;
+            apkPublicado = o.optInt("apk", 0);
+            if (o.getInt("versao") <= Math.max(versao(nova), versaoDoApk())) return true;
             JSONObject somas = o.getJSONObject("ficheiros");
             apagar(temp);
             if (!temp.mkdirs()) return false;
