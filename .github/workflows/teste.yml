@@ -11,9 +11,11 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: |
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
-          yes | $S/sdkmanager --install "$I" emulator platform-tools >/dev/null
-          echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_5
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          yes 2>/dev/null | $S/sdkmanager --install "$I" emulator platform-tools > sdk.txt 2>&1 || true
+          echo no | $S/avdmanager create avd -f -n t -k "$I" -d pixel_5 > avd.txt 2>&1 || true
           export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
-          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/dev/null 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          sleep 20; bash emu.sh
+          nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > emu.txt 2>&1 &
+          ok=0; for i in $(seq 1 60); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && ok=1 && break; sleep 3; done
+          echo "::notice title=arranque::ok=$ok $(ls -l /dev/kvm) ## $(tail -3 sdk.txt | tr '\n' ' ') ## $(tail -3 avd.txt | tr '\n' ' ') ## $(tail -12 emu.txt | tr '\n' ' ') ## $(adb devices | tr '\n' ' ')"
+          [ $ok = 1 ] && sleep 15 && bash emu.sh
