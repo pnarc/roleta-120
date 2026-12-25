@@ -3,7 +3,7 @@
 <title>Roleta 120</title>
 <meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 5 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Cada pessoa tem a sua conta e as suas sessões. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{color-scheme:dark;--felt:#0c5a3c;--deep:#083f2a;--line:#5f9a80;--ivory:#f8f3e4;--soft:#cfe3d6;--red:#c4122f;--black:#141414;--zero:#12a05f;--hit:#ffe066}
 *{box-sizing:border-box;min-width:0}
@@ -138,6 +138,13 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
     <div class="row" style="flex-wrap:nowrap"><input id="nome" maxlength="40" autocomplete="nickname" style="flex:1"><button class="btn" id="csave">Guardar</button></div>
     <p class="small" id="cok" role="status" style="margin-top:8px"></p></form>
   <h3 id="cw"></h3><p id="cd" style="margin-top:6px;max-width:62ch"></p>
+  <div class="box" style="max-width:560px"><h3>Passar os dados para outro sítio</h3>
+    <p class="small" style="margin:6px 0 12px">Copia os dados aqui, abre a app no outro lado e junta-os lá, neste mesmo separador.</p>
+    <button class="btn" id="bcopy">Copiar os meus dados</button>
+    <textarea id="bout" readonly aria-label="Os teus dados" style="margin-top:10px" hidden></textarea>
+    <label for="bin" style="margin-top:16px">Dados copiados do outro lado</label><textarea id="bin" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn line" id="bjoin" style="margin-top:10px">Juntar aos meus</button>
+    <p id="bok" role="status" style="margin-top:10px"></p></div>
 </section>
 </main>
 <nav aria-label="Secções"><a href="#jogar">Jogar</a><a href="#sessoes">Sessões</a><a href="#aprender">Aprender</a><a href="#conta">Conta</a></nav>
@@ -153,7 +160,10 @@ const pct=(v,d=1)=>(v*100).toFixed(d).replace('.',',')+'%';
 const pad2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
 const dayName=(s,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d).toLocaleDateString('pt-PT',o);return t[0].toUpperCase()+t.slice(1)};
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+// No APK, Cofre é a gravação nativa: fica no disco antes de responder.
+const APK=!!window.Cofre;
+const store=APK?{get:k=>window.Cofre.ler(k),set:(k,v)=>window.Cofre.guardar(k,v)}
+  :{get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
 
 const S=new Map();        // sessões: id -> {id,dia,criada,nums}
 let dirty={};             // alterações por guardar: id -> sessão, ou null se apagada
@@ -197,7 +207,7 @@ async function sync(){
 addEventListener('online',()=>{wait=0;sync()});
 function message(){
   let t=failed;
-  if(offline&&!me.isOwner)t=localOk?'':'Este navegador não deixa guardar. Os números perdem-se ao fechar a página.';
+  if(offline&&!me.isOwner)t=localOk?'':'Não é possível guardar neste aparelho. Os números perdem-se ao fechar a página.';
   else if(offline)t=localOk?'Sem ligação ao armazenamento. Os números novos ficam só neste aparelho.':'Sem ligação ao armazenamento. Os números perdem-se ao fechar a página.';
   else if(!t&&stale)t='Ainda sem resposta do armazenamento. Podem faltar sessões na lista.';
   $('msg').textContent=t;$('msg').hidden=!t;
@@ -339,7 +349,26 @@ function renderAccount(){
   if(!typed&&document.activeElement!==$('nome'))$('nome').value=n;$('csave').disabled=!ready;
   const local=ready&&offline;
   $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta Claude';
-  $('cd').textContent=!ready?'':(local?'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
+  $('cd').textContent=!ready?'':(local?APK?'Os teus números ficam só nesta app. Não passam para outro telemóvel sozinhos e perdem-se se a desinstalares ou limpares os dados dela.':'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
+}
+/* passar dados: texto com todas as sessões, para copiar e colar */
+async function copyData(){
+  const l=sorted().filter(s=>s.nums.length);if(!ready||!l.length){$('bok').textContent='Ainda não há rodadas para copiar.';return}
+  const o=$('bout');o.value=JSON.stringify({roleta120:1,nome,sessoes:l.map(({id,dia,criada,passada,nums})=>({id,dia,criada,passada,nums}))});o.hidden=false;
+  let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch{o.select();try{ok=document.execCommand('copy')}catch{}}
+  $('bok').textContent=ok?`Copiado: ${plural(l.length,'sessão','sessões')}.`:'Não consegui copiar sozinho. Seleciona o texto acima e copia-o.';
+}
+// Junta por id. Se a mesma sessão existir dos dois lados, fica a que tem mais rodadas.
+function joinData(){
+  let d=null;try{d=JSON.parse($('bin').value.trim())}catch{}
+  if(!ready)return;
+  if(!d||d.roleta120!==1||!Array.isArray(d.sessoes)){$('bok').textContent='Este texto não são dados da Roleta 120, ou está incompleto. Copia-o outra vez.';return}
+  const out=[];for(const x of d.sessoes){const id=x&&x.id;if(typeof id!=='string'||!/^[\w-]{1,60}$/.test(id)||id===PERFIL)continue;
+    const c=clean(id,x),h=S.get(id);if(c&&c.nums.length&&(!h||c.nums.length>h.nums.length))out.push([id,c])}
+  if(!nome&&!me.name&&cleanName(d)){nome=cleanName(d);dirty[PERFIL]={nome}}
+  if(!cur()||!cur().nums.length){const a=out.map(x=>x[1]).filter(s=>!s.passada&&s.nums.length<R.MAX).sort((a,b)=>b.criada-a.criada)[0];if(a){active=a.id;store.set(ACT,active)}}
+  flash='';putAll(out);$('bin').value='';
+  $('bok').textContent=out.length?`${plural(out.length,'sessão junta','sessões juntas')} às tuas.`:'Já tinhas todas estas sessões.';
 }
 const views=['jogar','sessoes','aprender','conta'];
 const view=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
@@ -350,6 +379,7 @@ function render(){
   ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn,conta:renderAccount})[v]();message();
 }
 
+$('bcopy').onclick=copyData;$('bjoin').onclick=joinData;
 let typed=false;$('nome').oninput=()=>{typed=true;$('cok').textContent=''};
 $('cform').onsubmit=e=>{e.preventDefault();if(!ready)return;nome=$('nome').value.trim();typed=false;dirty[PERFIL]={nome};saveLocal();render();sync();$('cok').textContent=localOk?'Nome guardado.':'Não foi possível guardar o nome.'};
 makePad($('pad'),spin);makePad($('pad2'),fix);
@@ -371,10 +401,10 @@ addEventListener('hashchange',()=>{closeDetail();render();scrollTo(0,0)});
 
 /* arranque: primeiro saber de quem é a conta, só depois abrir os dados */
 const hot=window.claude&&claude.hot;let saved=null;
-hot?.snapshot?.(()=>known?{open,adding,day,cy,cm,draft:open&&S.get(open)&&!S.get(open).nums.length?S.get(open):null,t:$('ptext').value,o:$('pord').value,p:$('pdet').open,n:typed?$('nome').value:null}:saved||{});
+hot?.snapshot?.(()=>known?{open,adding,day,cy,cm,draft:open&&S.get(open)&&!S.get(open).nums.length?S.get(open):null,t:$('ptext').value,o:$('pord').value,p:$('pdet').open,n:typed?$('nome').value:null,b:$('bin').value}:saved||{});
 hot?.ready?.(d=>{saved=d;if(known)restore()});
 function restore(){const d=saved;saved=null;if(!d||!d.day)return;({day,cy,cm,adding}=d);open=d.open;const c=d.draft&&clean(d.draft.id,d.draft);if(c&&!S.has(c.id)){S.set(c.id,c);compute()}
-  $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;if(typeof d.n==='string'){typed=true;$('nome').value=d.n}render()}
+  $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;$('bin').value=d.b||'';if(typeof d.n==='string'){typed=true;$('nome').value=d.n}render()}
 compute();render();
 (async()=>{
   const slow=setTimeout(()=>{stale=true;if(known)ready=true;render()},10000);
