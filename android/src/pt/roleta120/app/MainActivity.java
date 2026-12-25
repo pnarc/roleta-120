@@ -22,7 +22,7 @@ public class MainActivity extends Activity {
     static final String APK = "https://github.com/pnarc/roleta-120/raw/main/apk/Roleta-120.apk";
     private static final long INTERVALO = 30 * 60 * 1000;
     volatile Paginas paginas;
-    private long ultimaProcura;
+    private volatile long ultimaProcura;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 boolean ligou = paginas.atualizar();
+                if (!ligou) ultimaProcura = 0; // tenta de novo quando a app voltar a ser aberta
                 final String r = paginas.pendente() ? "nova"
                         : paginas.apkPublicado() > versaoDoApk() ? "apk" : ligou ? "igual" : "erro";
                 if (pedido || r.equals("nova") || r.equals("apk")) runOnUiThread(new Runnable() {
