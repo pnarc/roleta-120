@@ -9,21 +9,18 @@ import sys,re
 s=sys.stdin.read()
 for m in re.finditer(r'<node [^>]*>',s):
   t=m[0]
-  if 'text=\"$1\"' in t and ('Button' in t or 'clickable=\"true\"' in t):
+  if 'text=\"$1\"' in t:
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',t)[1])));print((a[0]+a[2])//2,(a[1]+a[3])//2);break" | xargs -r adb shell input tap; sleep 2; }
-adb install teste.apk > i.txt 2>&1; n instalar "$(cat i.txt)"
-adb logcat -c
-adb shell am start -W -n pt.roleta120.app/.MainActivity > s.txt; n abrir "$(cat s.txt)"; sleep 15
-n ecra1 "$(ui)"
-tapt 17; tapt 5; ui >/dev/null; tapt 23
-n depois_de_17_5_23 "$(ui)"
-adb shell am force-stop pt.roleta120.app; sleep 1
-adb shell am start -W -n pt.roleta120.app/.MainActivity; sleep 8
-n reaberta "$(ui)"
-adb install -r teste.apk; adb shell am start -W -n pt.roleta120.app/.MainActivity; sleep 8
-n apos_reinstalar_por_cima "$(ui)"
-tapt Conta; n conta "$(ui)"
-adb exec-out screencap -p > ecra.png
-n erros "$(adb logcat -d | grep -E 'FATAL|AndroidRuntime|chromium.*(ERROR|CONSOLE)|roleta120' | tail -8)"
-n webview "$(adb shell dumpsys package com.google.android.webview | grep versionName | head -1)"
+cab(){ ui | tr '~' '\n' | grep -iE 'vers|atualiz|rodada|APK' | tr '\n' '~'; }
+for i in $(seq 1 40); do curl -s https://raw.githubusercontent.com/pnarc/roleta-120/main/versao.json | grep -q '"versao":3' && break; sleep 10; done
+n instalar "$(adb install teste.apk 2>&1)"
+adb shell am start -W -n pt.roleta120.app/.MainActivity >/dev/null; sleep 20
+n a_abrir "$(cab)"
+tapt 17; ui >/dev/null; tapt 5; n apos_dois_numeros "$(cab)"
+tapt Atualizar; sleep 6; n apos_atualizar "$(cab)"
+tapt Conta; sleep 2; adb shell input swipe 500 1800 500 300; adb shell input swipe 500 1800 500 300; sleep 2; n conta "$(cab)"
+tapt "Procurar atualização"; sleep 6; n apos_procurar "$(cab)"
+adb shell svc wifi disable; adb shell svc data disable; sleep 4; ui >/dev/null; tapt "Procurar atualização"; sleep 12; n sem_rede "$(cab)"
+adb shell am force-stop pt.roleta120.app; adb shell am start -W -n pt.roleta120.app/.MainActivity >/dev/null; sleep 10; n reaberta_sem_rede "$(cab)"
+n erros "$(adb logcat -d | grep -E 'FATAL|chromium.*CONSOLE' | tail -5)"
 exit 0
