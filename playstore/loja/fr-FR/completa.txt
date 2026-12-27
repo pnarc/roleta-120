@@ -10,6 +10,6 @@ Les statistiques demandent une base d’au moins 120 tours. D’ici là, la list
 
 Les données d’une roulette ne valent que pour cette roulette. Pour chaque autre roulette, créez un profil séparé.
 
-Sur une roulette équitable, chaque tour est indépendant et chaque numéro a 1 chance sur 37. Les statistiques décrivent le passé : elles ne prédisent pas les résultats et n’augmentent pas vos chances. L’appli n’accepte aucun pari et s’adresse aux personnes de 18 ans et plus.
+Sur une roulette équitable, chaque tour est indépendant et chaque numéro a 1 chance sur 37. Les statistiques décrivent le passé : elles ne prédisent pas les résultats et n’augmentent pas vos chances. Cette appli est un outil de statistiques, pas un jeu : elle ne simule pas la roulette, n’accepte aucun pari et n’offre aucun prix. Elle s’adresse aux adultes.
 
 L’appli affiche une petite annonce, que vous pouvez supprimer pour toujours avec un seul paiement.

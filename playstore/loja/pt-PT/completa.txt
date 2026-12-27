@@ -10,6 +10,6 @@ A estatística precisa de uma base de, pelo menos, 120 jogadas. Até lá, a list
 
 Os dados de uma roleta só servem para essa roleta. Para cada uma das outras, cria um perfil separado.
 
-Numa roleta justa cada jogada é independente e cada número tem 1 hipótese em 37. A estatística descreve o passado: não prevê resultados nem aumenta a hipótese de acertar. A app não aceita apostas e é para maiores de 18 anos.
+Numa roleta justa cada jogada é independente e cada número tem 1 hipótese em 37. A estatística descreve o passado: não prevê resultados nem aumenta a hipótese de acertar. Esta app é uma ferramenta de estatística, não um jogo: não simula a roleta, não aceita apostas e não dá prémios. Destina-se a adultos.
 
 Tem um anúncio pequeno, que podes retirar para sempre com um só pagamento.
