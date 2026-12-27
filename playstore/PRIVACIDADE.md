@@ -4,7 +4,7 @@ Em vigor desde 27 de dezembro de 2026. Aplica-se à versão da app Roleta 120 pu
 
 ## Responsável
 
-[PREENCHER: nome do responsável]. Contacto: [PREENCHER: email de contacto].
+Paulo Narciso. Contacto: [narciso.wrk@gmail.com](mailto:narciso.wrk@gmail.com).
 
 ## Os números que registas
 
