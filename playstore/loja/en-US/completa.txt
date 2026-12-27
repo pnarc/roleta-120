@@ -1,0 +1,15 @@
+Record the numbers that come up on European roulette, from 0 to 36, and see the statistics for the next spin.
+
+• A separate profile for each roulette
+• 9 numbers ranked by estimate, compared with chance
+• Statistics for every number, in wheel order
+• Calendar with sessions of 120 spins
+• Works offline and your records stay on your phone
+
+The statistics need a base of at least 120 spins. Until then the list is only provisional.
+
+Data from one roulette only applies to that roulette. For every other wheel, create a separate profile.
+
+On a fair wheel each spin is independent and every number has a 1 in 37 chance. The statistics describe the past; they do not predict results or improve your odds. The app takes no bets and is for adults aged 18 and over.
+
+It shows one small ad, which you can remove forever with a single payment.

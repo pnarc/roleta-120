@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Roleta 120</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="estilo.css">
+</head><body>
+<div id="msg" role="status" hidden></div>
+<main>
+<a id="rbar" href="#roletas"><h1 id="rname"></h1><span data-t="change"></span></a>
+<section id="v-jogar" class="wrap">
+  <div class="head"><p class="small" id="count"></p><button class="btn" id="new1" data-t="newSession" hidden></button></div>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div class="play"><div>
+    <div id="top"></div>
+    <p class="small base" id="base"></p>
+    <p class="small note" data-t="fair"></p>
+  </div><div>
+    <div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><p id="last" role="status" style="flex:1"></p><button class="btn line" id="undo" data-t="undo" style="flex:none"></button></div>
+    <div id="pad" class="pad"></div>
+    <div class="row" style="margin-top:10px"><div class="strip" id="strip" data-ta="lastNums"></div></div>
+  </div></div>
+</section>
+<section id="v-sessoes" class="wrap" hidden>
+  <div id="list"><div class="head"><h2 data-t="sessions"></h2><button class="btn" id="new2" data-t="newSession"></button></div>
+    <div class="month"><button class="btn line" id="prev" data-ta="prevMonth">‹</button><h3 id="mon" aria-live="polite"></h3><button class="btn line" id="next" data-ta="nextMonth">›</button></div>
+    <div class="cal" id="cal"></div><p class="small" data-t="calNote"></p>
+    <div id="days"></div></div>
+  <div id="detail" hidden>
+    <button class="btn line" id="back" data-t="allSessions"></button>
+    <h2 id="dt" style="margin-top:16px"></h2><p class="small" id="ds"></p>
+    <button class="btn" id="addopen" data-t="add" style="margin-top:14px"></button>
+    <div class="box" id="add" hidden>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:10px"><p id="at" role="status" style="flex:1;font-weight:600"></p><button class="btn line" id="undo3" data-t="undo" style="flex:none"></button></div>
+      <div id="pad3" class="pad"></div>
+      <details id="pdet"><summary data-t="pasteT"></summary>
+        <label for="ptext" data-t="pasteL"></label><textarea id="ptext" inputmode="text" autocomplete="off" placeholder="17, 4, 0, 32"></textarea>
+        <label for="pord" data-t="order" style="margin-top:10px"></label><select id="pord"><option value="a" data-t="oldFirst"></option><option value="d" data-t="newFirst"></option></select>
+        <p id="perr" role="alert" style="margin-top:8px"></p><button class="btn" id="padd" data-t="pasteBtn" style="margin-top:8px"></button></details>
+      <button class="btn line" id="adddone" data-t="done" style="margin-top:10px"></button>
+    </div>
+    <div class="cells" id="cells"></div>
+    <p class="small" id="tip" data-t="tip"></p>
+    <div class="box" id="edit" hidden><p id="et" style="font-weight:600;margin-bottom:10px"></p><div id="pad2" class="pad"></div>
+      <div class="row" style="margin-top:10px"><button class="btn line" id="ins" aria-pressed="false"></button><button class="btn line" id="del" data-t="delNum"></button><button class="btn line" id="esc" data-t="close"></button></div></div>
+    <div class="row" style="margin-top:18px"><label for="date" data-t="day"></label><input type="date" id="date"><button class="btn" id="cont"></button></div>
+    <div class="row" style="margin-top:14px"><button class="btn line" id="rm" data-t="delSession"></button></div>
+    <div class="box" id="rmbox" hidden><p data-t="delSessionQ"></p><div class="row" style="margin-top:10px"><button class="btn" id="rmyes" data-t="delSession"></button><button class="btn line" id="rmno" data-t="keep"></button></div></div>
+  </div>
+</section>
+<section id="v-aprender" class="wrap" hidden>
+  <h2 id="lt"></h2><p id="lp" style="margin-top:8px;max-width:65ch"></p>
+  <div class="cmp" id="cmp"></div>
+  <div class="cols"><div><h3 data-t="weight"></h3><p class="small" data-t="weightP" style="margin-top:4px"></p><div id="mets"></div></div>
+  <div><h3 data-t="freq"></h3><p class="small" data-t="freqP" style="margin-top:4px"></p><svg id="wheel" viewBox="-200 -200 400 400" role="img"></svg></div></div>
+</section>
+<section id="v-roletas" class="wrap" hidden>
+  <h2 data-t="roulettes"></h2><p data-t="roulettesP" style="margin-top:8px;max-width:62ch"></p>
+  <div id="rlist"></div>
+  <form class="box" id="rform" style="max-width:560px"><label for="rnew" data-t="rName"></label>
+    <input type="text" id="rnew" maxlength="40" autocomplete="off"><button class="btn" data-t="newRoulette" style="margin-top:10px"></button></form>
+</section>
+<section id="v-ajuda" class="wrap" hidden>
+  <h2 data-t="howT"></h2>
+  <ol><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ol>
+  <button class="btn" id="start" data-t="start"></button>
+</section>
+<section id="v-conta" class="wrap" hidden>
+  <h2 data-t="account"></h2>
+  <div class="box" style="max-width:560px"><label for="lang" data-t="language"></label><select id="lang"></select>
+    <button class="btn line" id="how" data-t="howT" style="margin-top:12px"></button></div>
+  <div id="loja"></div>
+  <h3 data-t="stored"></h3><p data-t="storedP" style="margin-top:6px;max-width:62ch"></p>
+  <div class="box" style="max-width:560px"><h3 data-t="moveT"></h3>
+    <p class="small" data-t="moveP" style="margin:6px 0 12px"></p>
+    <button class="btn" id="bcopy" data-t="copy"></button>
+    <textarea id="bout" readonly data-ta="copy" style="margin-top:10px" hidden></textarea>
+    <label for="bin" data-t="pasteData" style="margin-top:16px"></label><textarea id="bin" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn line" id="bjoin" data-t="join" style="margin-top:10px"></button>
+    <p id="bok" role="status" style="margin-top:10px"></p></div>
+  <div class="row" id="privado" style="margin:14px 0"></div>
+  <p class="small" id="vn"></p>
+</section>
+</main>
+<nav><a href="#jogar" data-t="play"></a><a href="#sessoes" data-t="sessions"></a><a href="#aprender" data-t="stats"></a><a href="#conta" data-t="account"></a></nav>
+<script src="engine.js"></script><script src="idiomas.js"></script><script src="app.js"></script><script src="loja.js"></script>
+</body></html>

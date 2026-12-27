@@ -1,0 +1,1 @@
+Registra tiradas de ruleta y mira la estadística. Un perfil para cada ruleta.

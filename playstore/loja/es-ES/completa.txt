@@ -1,0 +1,15 @@
+Registra los números que salen en la ruleta europea, del 0 al 36, y consulta la estadística para la próxima tirada.
+
+• Un perfil separado para cada ruleta
+• 9 números ordenados por estimación, comparados con el azar
+• Estadística de cada número, en el orden de la rueda
+• Calendario con sesiones de 120 tiradas
+• Funciona sin internet y los registros quedan en tu móvil
+
+La estadística necesita una base de al menos 120 tiradas. Hasta entonces, la lista es solo provisional.
+
+Los datos de una ruleta solo sirven para esa ruleta. Para cada una de las demás, crea un perfil aparte.
+
+En una ruleta justa cada tirada es independiente y cada número tiene 1 posibilidad entre 37. La estadística describe el pasado: no predice resultados ni aumenta la probabilidad de acertar. La app no acepta apuestas y es para mayores de 18 años.
+
+Tiene un anuncio pequeño, que puedes quitar para siempre con un solo pago.

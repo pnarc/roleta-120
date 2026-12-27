@@ -59,30 +59,27 @@ android {
     }
 }
 
-/** Copia a página da raiz do repositório, sem a alterar, e junta-lhe loja.js. */
+/** Junta a página desta versão ao cálculo e às letras da raiz do repositório. */
 abstract class JuntarPagina extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getPagina()
     @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getLetras()
     @InputFiles @PathSensitive(PathSensitivity.NAME_ONLY) abstract ConfigurableFileCollection getFicheiros()
-    @InputFile @PathSensitive(PathSensitivity.NONE) abstract RegularFileProperty getPagina()
     @OutputDirectory abstract DirectoryProperty getSaida()
     @Inject abstract FileSystemOperations getFs()
 
     @TaskAction void juntar() {
-        def html = pagina.get().asFile.getText('UTF-8')
-        if (html.count('</body>') != 1) throw new GradleException('index.html devia ter um só </body>')
         fs.sync {
             into saida
+            from(pagina) { into 'www' }
             from(ficheiros) { into 'www' }
             from(letras) { into 'www/fonts' }
         }
-        new File(saida.get().asFile, 'www/index.html')
-            .setText(html.replace('</body>', '<script src="loja.js"></script></body>'), 'UTF-8')
     }
 }
 def raiz = rootProject.projectDir.parentFile
 def juntarPagina = tasks.register('juntarPagina', JuntarPagina) {
-    pagina = new File(raiz, 'index.html')
-    ficheiros.from(new File(raiz, 'engine.js'), new File(raiz, 'fonts.css'), file('src/loja/loja.js'))
+    pagina = new File(rootProject.projectDir, 'pagina')
+    ficheiros.from(new File(raiz, 'engine.js'), new File(raiz, 'fonts.css'))
     letras = new File(raiz, 'fonts')
 }
 androidComponents.onVariants(androidComponents.selector().all()) { v ->

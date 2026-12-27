@@ -1,0 +1,15 @@
+Catat angka yang keluar pada rolet Eropa, dari 0 sampai 36, dan lihat statistik untuk putaran berikutnya.
+
+• Profil terpisah untuk setiap rolet
+• 9 angka diurutkan menurut perkiraan, dibandingkan dengan kebetulan
+• Statistik setiap angka menurut urutan roda
+• Kalender dengan sesi 120 putaran
+• Berfungsi tanpa internet dan catatan tetap di ponsel Anda
+
+Statistik memerlukan dasar minimal 120 putaran. Sebelum itu, daftar hanya sementara.
+
+Data satu rolet hanya berlaku untuk rolet itu. Untuk setiap rolet lain, buat profil terpisah.
+
+Pada rolet yang adil, setiap putaran berdiri sendiri dan setiap angka berpeluang 1 dari 37. Statistik menggambarkan masa lalu: tidak meramalkan hasil dan tidak menambah peluang. Aplikasi ini tidak menerima taruhan dan hanya untuk usia 18 tahun ke atas.
+
+Ada satu iklan kecil yang bisa dihilangkan selamanya dengan satu kali pembayaran.

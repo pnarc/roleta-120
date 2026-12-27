@@ -28,7 +28,7 @@ import org.json.JSONObject;
 public class MainActivity extends ComponentActivity {
     // Endereço interno: ".invalid" nunca existe na internet, a página vem sempre de dentro da app.
     static final String SITIO = "roleta120.invalid";
-    static final String POLITICA = "https://github.com/pnarc/roleta-120/blob/main/playstore/PRIVACIDADE.md";
+    static final String POLITICA = "https://github.com/pnarc/roleta-120/blob/main/playstore/";
     static final int PANO = 0xff0c5a3c;
 
     WebView web;
@@ -105,8 +105,8 @@ public class MainActivity extends ComponentActivity {
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
-    void abrirPolitica() {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(POLITICA))); }
+    void abrirPolitica(boolean portugues) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(POLITICA + (portugues ? "PRIVACIDADE.md" : "PRIVACY.md")))); }
         catch (ActivityNotFoundException e) { /* sem navegador */ }
     }
 

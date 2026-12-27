@@ -1,0 +1,15 @@
+Notez les numéros qui sortent à la roulette européenne, de 0 à 36, et consultez les statistiques pour le tour suivant.
+
+• Un profil séparé pour chaque roulette
+• 9 numéros classés par estimation, comparés au hasard
+• Statistiques de chaque numéro, dans l’ordre de la roue
+• Calendrier avec des sessions de 120 tours
+• Fonctionne sans internet et vos données restent sur votre téléphone
+
+Les statistiques demandent une base d’au moins 120 tours. D’ici là, la liste n’est que provisoire.
+
+Les données d’une roulette ne valent que pour cette roulette. Pour chaque autre roulette, créez un profil séparé.
+
+Sur une roulette équitable, chaque tour est indépendant et chaque numéro a 1 chance sur 37. Les statistiques décrivent le passé : elles ne prédisent pas les résultats et n’augmentent pas vos chances. L’appli n’accepte aucun pari et s’adresse aux personnes de 18 ans et plus.
+
+L’appli affiche une petite annonce, que vous pouvez supprimer pour toujours avec un seul paiement.

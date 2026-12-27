@@ -1,0 +1,1 @@
+Catat putaran rolet dan lihat statistiknya. Profil terpisah untuk setiap rolet.

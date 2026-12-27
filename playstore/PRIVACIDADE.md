@@ -1,5 +1,7 @@
 # Política de privacidade da Roleta 120
 
+[English version](PRIVACY.md)
+
 Em vigor desde 27 de dezembro de 2026. Aplica-se à versão da app Roleta 120 publicada na Google Play.
 
 ## Responsável
@@ -8,9 +10,9 @@ Paulo Narciso. Contacto: [narciso.wrk@gmail.com](mailto:narciso.wrk@gmail.com).
 
 ## Os números que registas
 
-As sessões, os números e o nome que escreves ficam guardados no teu telemóvel. O autor da app não os recebe nem os consegue ver. Se tiveres a cópia de segurança do Android ligada, o sistema pode incluí-los na cópia da tua conta Google.
+As sessões, os números e os nomes das roletas ficam guardados no teu telemóvel. O autor da app não os recebe nem os consegue ver. Se tiveres a cópia de segurança do Android ligada, o sistema pode incluí-los na cópia da tua conta Google.
 
-Para os apagar, apaga as sessões na app, limpa os dados da app nas definições do Android ou desinstala-a.
+Para os apagar, apaga as sessões ou as roletas na app, limpa os dados da app nas definições do Android ou desinstala-a.
 
 ## Publicidade
 
@@ -20,7 +22,7 @@ A versão gratuita mostra um anúncio pequeno da Google AdMob. Para isso, a Goog
 - o endereço IP, que permite estimar a localização aproximada;
 - a interação com os anúncios e dados técnicos e de diagnóstico.
 
-No Espaço Económico Europeu, no Reino Unido e na Suíça, a app pede a tua escolha antes de mostrar anúncios. Podes mudá-la no separador Conta, em "Escolhas de publicidade". Os números que registas não são enviados para a AdMob.
+No Espaço Económico Europeu, no Reino Unido e na Suíça, a app pede a tua escolha antes de mostrar anúncios. Podes mudá-la no separador Definições, em "Escolhas de publicidade". Os números que registas não são enviados para a AdMob.
 
 A base legal é o teu consentimento, que podes retirar a qualquer momento da mesma forma. A Google trata e conserva estes dados segundo as regras dela e pode fazê-lo fora do Espaço Económico Europeu. O autor da app só vê totais, como o número de anúncios mostrados.
 
