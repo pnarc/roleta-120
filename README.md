@@ -10,6 +10,7 @@ Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipót
 - `engine.js`: cálculo. Combina 8 métodos e ajusta o peso de cada um a cada número, usando todas as sessões.
 - `fonts.css`, `fonts/`: letra Barlow (licença SIL OFL).
 - `android/`: app para Android. `versao.json`: versão da página que a app Android usa.
+- `playstore/`: versão para a Google Play, com banner e compras. Ver `playstore/README.md`.
 - `test/engine.test.js`: testes do cálculo. Correr com `node --test`.
 
 ## Contas e dados

@@ -1,5 +1,11 @@
 *.jks
 *.keystore
 *.apk
+*.aab
 !apk/Roleta-120.apk
 *.idsig
+playstore/chave.properties
+playstore/local.properties
+playstore/.gradle/
+playstore/build/
+playstore/app/build/
