@@ -7,7 +7,7 @@ Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipót
 ## Ficheiros
 
 - `index.html`: ecrãs, calendário e gravação.
-- `engine.js`: cálculo. Combina 8 métodos e ajusta o peso de cada um a cada número, usando todas as sessões.
+- `engine.js`: cálculo. Combina 8 métodos e ajusta o peso de cada um a cada número, usando todas as sessões da roleta em uso.
 - `fonts.css`, `fonts/`: letra Barlow (licença SIL OFL).
 - `android/`: app para Android. `versao.json`: versão da página que a app Android usa.
 - `playstore/`: versão para a Google Play, com banner e compras. Ver `playstore/README.md`.
@@ -20,6 +20,8 @@ A app corre como página no claude.ai. Cada pessoa tem as suas sessões e o seu 
 - Dono: coleção `sessoes`, que só ele lê e escreve.
 - Outras pessoas com permissão para guardar: `data/users/<id>`, que só a própria lê e escreve.
 - Visitantes sem conta Claude, ou sem permissão para guardar: só no navegador do aparelho.
+
+Cada roleta tem as suas sessões e o seu cálculo. Fica num documento `roleta-<id>` (`nome`, `criada`) ao lado das sessões, e cada sessão indica a sua no campo `roleta`. As que não têm esse campo são da primeira roleta (`principal`).
 
 A app não pede nem guarda palavras-passe. Os números registados não estão neste repositório.
 

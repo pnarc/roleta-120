@@ -45,6 +45,12 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .strip{display:flex;gap:4px;flex:1;overflow:hidden}
 .chip{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:5px;color:#fff;font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;border:2px solid transparent;padding:0}
 .hit{border-color:var(--hit)}
+.rsel{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;font-weight:600}
+.rsel b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rsel span{flex:none;font-size:14px;font-weight:400;color:var(--soft);border:1.5px solid var(--line);border-radius:6px;padding:3px 9px}
+#v-jogar .rsel{min-height:34px}#v-jogar .rsel span{padding-block:1px}
+.rou{border-bottom:1px solid #2c7355;padding:12px 0;max-width:560px}
+.rou>b{overflow-wrap:anywhere}
 .day{margin-top:22px}
 .day>h3{border-bottom:1.5px solid var(--line);padding-bottom:6px}
 .ses{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;padding:12px 0;border-bottom:1px solid #2c7355}
@@ -59,7 +65,7 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .cal button:disabled{background:none;opacity:.4;cursor:default}
 .month{display:flex;justify-content:space-between;align-items:center;margin-top:12px;max-width:560px}
 .month .btn{width:48px;padding:0;font-size:22px}
-textarea,select,#nome{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--felt);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea,select,input[type=text],#nome{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--felt);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
 textarea{min-height:92px;display:block;resize:vertical}
 summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
 label{display:block;margin:0 0 4px}
@@ -85,7 +91,8 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <div id="msg" role="status" hidden></div>
 <div id="upd" hidden><span id="updt"></span><button class="btn" id="updb">Atualizar</button></div>
 <main>
-<section id="v-jogar" class="wrap">
+<section id="v-jogar" class="wrap" style="padding-top:4px">
+  <a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
   <div class="head"><div><h1 id="title">Roleta 120</h1><p class="small" id="count">A carregar as sessões</p></div>
   <button class="btn" id="new1" hidden>Nova sessão</button></div>
   <div class="bar"><i id="prog" style="width:0"></i></div>
@@ -99,7 +106,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
   </div></div>
 </section>
 <section id="v-sessoes" class="wrap" hidden>
-  <div id="list"><div class="head"><h2>Sessões</h2><button class="btn" id="new2">Nova sessão</button></div>
+  <div id="list"><a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a><div class="head"><h2>Sessões</h2><button class="btn" id="new2">Nova sessão</button></div>
     <div class="month"><button class="btn line" id="prev" aria-label="Mês anterior">‹</button><h3 id="mon" aria-live="polite"></h3><button class="btn line" id="next" aria-label="Mês seguinte">›</button></div>
     <div class="cal" id="cal"></div><p class="small">Os dias claros têm rodadas registadas. O valor pequeno é quantas.</p>
     <div id="days"></div></div>
@@ -126,12 +133,19 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
   </div>
 </section>
 <section id="v-aprender" class="wrap" hidden>
+  <a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
   <h2 id="lt"></h2><p id="lp" style="margin-top:8px;max-width:65ch"></p>
   <div class="cmp" id="cmp"></div>
   <div class="cols"><div><h3>Peso de cada método</h3>
     <p class="small" style="margin-top:4px">Depois de cada número, os métodos que lhe davam mais hipótese ganham peso e os outros perdem. Um peso alto não prova que exista um padrão.</p>
     <div id="mets"></div></div>
-  <div><h3>Quantas vezes saiu cada número</h3><p class="small" style="margin-top:4px">Pela ordem da roda, em todas as sessões.</p><svg id="wheel" viewBox="-200 -200 400 400" role="img"></svg></div></div>
+  <div><h3>Quantas vezes saiu cada número</h3><p class="small" style="margin-top:4px">Pela ordem da roda, em todas as sessões desta roleta.</p><svg id="wheel" viewBox="-200 -200 400 400" role="img"></svg></div></div>
+</section>
+<section id="v-roletas" class="wrap" hidden>
+  <h2>Roletas</h2><p style="margin-top:8px;max-width:62ch">Cada roleta tem as suas sessões e o seu cálculo. Regista em cada uma só os números dessa roleta.</p>
+  <div id="rlist"></div>
+  <form class="box" id="rform" style="max-width:560px"><label for="rnew">Nome da nova roleta</label>
+    <input type="text" id="rnew" maxlength="40" autocomplete="off" placeholder="Casino e mesa"><button class="btn" id="radd" style="margin-top:10px">Criar roleta</button></form>
 </section>
 <section id="v-conta" class="wrap" hidden>
   <h2 id="ct">Conta</h2><p class="small" id="cs" style="margin-top:4px"></p>
@@ -154,10 +168,10 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <script src="engine.js"></script>
 <script>
 {
-const VERSAO=3;
+const VERSAO=4;
 const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
 // As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
-let KEY='roleta120-por-guardar', ACT='roleta120-ativa', PATH='sessoes';
+let KEY='roleta120-por-guardar', ACT='roleta120-ativa', ROL='roleta120-roleta', PATH='sessoes';
 const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const col=n=>n===0?'z':RED.has(n)?'r':'b';
 const pct=(v,d=1)=>(v*100).toFixed(d).replace('.',',')+'%';
@@ -174,34 +188,55 @@ let dirty={};             // alterações por guardar: id -> sessão, ou null se
 let active=null, open=null, sel=-1, inserting=false;
 let adding=false, note='', day=null, cy=0, cm=0, ready=false, db=null, me={id:null,name:'',isOwner:false}, known=false, nome='', offline=false, stale=false, failed='', res=null, flash='';
 
+// Roletas: um documento 'roleta-<id>' cada, ao lado das sessões. Sessões sem roleta são da BASE, a primeira.
+const BASE='principal', RD='roleta-', RO=new Map();
+let want=BASE, rid=BASE, mexer=null;
+const isRou=x=>typeof x==='string'&&/^[\w-]{1,50}$/.test(x);
+const cleanR=(id,d)=>isRou(id)&&d&&typeof d.nome==='string'?{id,nome:d.nome.trim().slice(0,40),criada:Number(d.criada)||0}:null;
+const rou=s=>s.roleta||BASE, inR=()=>[...S.values()].filter(s=>rou(s)===rid);
+const mark=id=>id===BASE?{}:{roleta:id};
+// Também aparecem as roletas que só se conhecem pelas sessões, para nenhum número ficar escondido.
+function rous(){
+  const m=new Map(RO);for(const s of S.values())if(!m.has(rou(s)))m.set(rou(s),{id:rou(s),nome:'',criada:rou(s)===BASE?0:s.criada});
+  if(!m.size)m.set(BASE,{id:BASE,nome:'',criada:0});
+  return[...m.values()].sort((a,b)=>a.criada-b.criada||(a.id<b.id?-1:1));
+}
+const rouName=id=>{const l=rous(),i=l.findIndex(x=>x.id===id);return i<0?'Roleta':l[i].nome||'Roleta '+(i+1)};
 const clean=(id,d)=>{if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||!Array.isArray(d.nums))return null;
-  return{id,dia:d.dia,criada:Number(d.criada)||0,passada:d.passada===true,nums:d.nums.filter(n=>Number.isInteger(n)&&n>=0&&n<37).slice(0,R.MAX)}};
+  return{id,...(isRou(d.roleta)&&d.roleta!==BASE?{roleta:d.roleta}:{}),dia:d.dia,criada:Number(d.criada)||0,passada:d.passada===true,nums:d.nums.filter(n=>Number.isInteger(n)&&n>=0&&n<37).slice(0,R.MAX)}};
 // PERFIL é um documento ao lado das sessões, só com o nome escolhido.
 const PERFIL='perfil', cleanName=d=>d&&typeof d.nome==='string'?d.nome.slice(0,40):null;
 function openAccount(suffix){
-  KEY+=suffix;ACT+=suffix;active=store.get(ACT);
+  KEY+=suffix;ACT+=suffix;ROL+=suffix;const w=store.get(ROL);if(isRou(w))want=w;
   try{const o=JSON.parse(store.get(KEY)||'{}');for(const k in o){if(o[k]===null)dirty[k]=null;
     else if(k===PERFIL){const n=cleanName(o[k]);if(n!==null)dirty[k]={nome:n}}
+    else if(k.startsWith(RD)){const c=cleanR(k.slice(RD.length),o[k]);if(c)dirty[k]=c}
     else{const c=clean(k,o[k]);if(c)dirty[k]=c}}}catch{}
   known=true;applyDirty();compute();restore();
 }
 
-const sorted=()=>[...S.values()].sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:a.criada-b.criada);
+const byDay=l=>l.sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:a.criada-b.criada), sorted=()=>byDay(inR());
 const cur=()=>S.get(active);
-function applyDirty(){for(const k in dirty)if(k===PERFIL)nome=dirty[k].nome;else dirty[k]===null?S.delete(k):S.set(k,dirty[k])}
-function pickActive(){if(!S.has(active)){let best=null;for(const s of S.values())if(!s.passada&&(!best||s.criada>best.criada))best=s;active=best?best.id:null}}
+function applyDirty(){for(const k in dirty)if(k===PERFIL)nome=dirty[k].nome;else local(k,dirty[k])}
+function local(k,v){const r=k.startsWith(RD),m=r?RO:S,i=r?k.slice(RD.length):k;v===null?m.delete(i):m.set(i,v)}
+const actKey=()=>rid===BASE?ACT:ACT+'~'+rid, setActive=id=>{active=id;store.set(actKey(),id)};
+function pickActive(){
+  // Enquanto os dados não chegam todos, mantém a roleta escolhida.
+  const l=rous(),now=!ready||stale||l.some(r=>r.id===want)?want:l[0].id;
+  if(now!==rid||active===null){rid=now;active=known?store.get(actKey()):null}
+  const a=S.get(active);if(!a||rou(a)!==rid){let best=null;for(const s of inR())if(!s.passada&&(!best||s.criada>best.criada))best=s;active=best?best.id:null}}
 function compute(){pickActive();const l=sorted().filter(s=>s.id!==active);l.push(cur()||{id:'',nums:[]});res=R.replay(l)}
 
 /* guardar: uma escrita de cada vez, com cópia local até ser confirmada */
 let busy=false,wait=0,timer=0;
-function putAll(l){for(const[id,val]of l){val===null?S.delete(id):S.set(id,val);dirty[id]=val}saveLocal();compute();render();sync()}
+function putAll(l){for(const[id,val]of l){local(id,val);dirty[id]=val}saveLocal();compute();render();sync()}
 const put=(id,val)=>putAll([[id,val]]);
 let localOk=true;function saveLocal(){localOk=store.set(KEY,JSON.stringify(dirty))}
 async function sync(){
   if(busy||!db||offline)return;const id=Object.keys(dirty)[0];if(!id)return;
   busy=true;const v=dirty[id];
   try{const ref=db.doc(PATH+'/'+id);
-    if(v===null)await ref.delete();else if(id===PERFIL)await ref.set({nome:v.nome});else await ref.set({dia:v.dia,criada:v.criada,nums:v.nums,...(v.passada?{passada:true}:{})});
+    if(v===null)await ref.delete();else if(id===PERFIL)await ref.set({nome:v.nome});else if(id.startsWith(RD))await ref.set({nome:v.nome,criada:v.criada});else await ref.set({...(v.roleta?{roleta:v.roleta}:{}),dia:v.dia,criada:v.criada,nums:v.nums,...(v.passada?{passada:true}:{})});
     if(dirty[id]===v){delete dirty[id];saveLocal()}wait=0;failed='';
   }catch(e){const c=e&&e.code;
     if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'||(!me.isOwner&&c==='invalid_argument'))offline=true; // sem escrita aqui: fica no aparelho
@@ -220,17 +255,17 @@ function message(){
 /* ações */
 const change=(s,nums)=>put(s.id,{...s,nums});
 function newSession(){
-  const empty=[...S.values()].find(s=>!s.nums.length&&!s.passada);
-  if(empty){active=empty.id;if(empty.dia!==today())S.set(empty.id,{...empty,dia:today(),criada:Date.now()})}
-  else{const t=Date.now();active=newId(t);S.set(active,{id:active,dia:today(),criada:t,nums:[]})}
-  store.set(ACT,active);flash='';compute();render();go('jogar');
+  const empty=inR().find(s=>!s.nums.length&&!s.passada);
+  if(empty){setActive(empty.id);if(empty.dia!==today())S.set(empty.id,{...empty,dia:today(),criada:Date.now()})}
+  else{const t=Date.now();setActive(newId(t));S.set(active,{id:active,...mark(rid),dia:today(),criada:t,nums:[]})}
+  flash='';compute();render();go('jogar');
 }
 function spin(n){
   if(!ready)return;if(!cur())newSession();
   const s=cur();if(s.nums.length>=R.MAX)return;
   const had=res.next.map(x=>x.n),k=had.indexOf(n)+1;
   flash=!had.length?`Saiu o ${n}.`:k?`Saiu o ${n}. Estava em ${k}.º lugar.`:`Saiu o ${n}. Não estava nos 9.`;
-  store.set(ACT,active);change(s,[...s.nums,n]);
+  setActive(active);change(s,[...s.nums,n]);
 }
 function undo(){const s=cur();if(!s||!s.nums.length)return;flash=`Anulado o ${s.nums.at(-1)}.`;change(s,s.nums.slice(0,-1))}
 function fix(n){
@@ -241,7 +276,7 @@ function fix(n){
 
 /* rodadas de dias passados */
 const newId=t=>'s'+t.toString(36)+Math.random().toString(36).slice(2,6);
-const past=(dia,t=Date.now())=>({id:newId(t),dia,criada:t,passada:true,nums:[]});
+const past=(dia,t=Date.now())=>({id:newId(t),...mark(rid),dia,criada:t,passada:true,nums:[]});
 function dropDraft(){const s=S.get(open);if(s&&s.passada&&!s.nums.length&&!(s.id in dirty)){S.delete(s.id);compute()}}
 function show(id,add){open=id;sel=-1;inserting=false;adding=add;note='';$('rmbox').hidden=true;$('ptext').value='';$('perr').textContent='';$('pdet').open=false;render();scrollTo(0,0)}
 function closeDetail(){const s=S.get(open);if(s)setDay(s.dia);dropDraft();open=null;adding=false;sel=-1;inserting=false}
@@ -302,7 +337,7 @@ function renderSessions(){
 function renderCal(){
   const t=today(),ym=cy+'-'+pad2(cm),n=new Date(cy,cm,0).getDate(),off=(new Date(cy,cm-1,1).getDay()+6)%7,c=$('cal');
   $('mon').textContent=dayName(ym+'-01',{month:'long',year:'numeric'});$('next').disabled=ym>=t.slice(0,7);
-  const count={};for(const s of S.values())count[s.dia]=(count[s.dia]||0)+s.nums.length;
+  const count={};for(const s of inR())count[s.dia]=(count[s.dia]||0)+s.nums.length;
   const f=c.contains(document.activeElement)&&document.activeElement.dataset.d;
   c.replaceChildren(...['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>el('span','',x)));
   for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),q=count[k]||0,b=el('button',(q?'has':'')+(k===t?' now':''),d);b.type='button';b.dataset.d=k;
@@ -349,30 +384,65 @@ function renderLearn(){
 function renderAccount(){
   const n=nome||me.name;$('ct').textContent=n?`Conta de ${n}`:'Conta';
   let q=0,k=0;for(const s of S.values())if(s.nums.length){k++;q+=s.nums.length}
-  $('cs').textContent=ready?`${plural(k,'sessão','sessões')}, ${plural(q,'rodada registada','rodadas registadas')}`:'A carregar a conta';
+  const rn=rous().length;$('cs').textContent=ready?`${rn>1?rn+' roletas, ':''}${plural(k,'sessão','sessões')}, ${plural(q,'rodada registada','rodadas registadas')}`:'A carregar a conta';
   if(!typed&&document.activeElement!==$('nome'))$('nome').value=n;$('csave').disabled=!ready;
   const local=ready&&offline;
   $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta Claude';
   $('cd').textContent=!ready?'':(local?APK?'Os teus números ficam só nesta app. Não passam para outro telemóvel sozinhos e perdem-se se a desinstalares ou limpares os dados dela.':'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
 }
+/* roletas */
+function choose(id){want=id;store.set(ROL,id);compute()}
+function useRou(id){closeDetail();mexer=null;flash='';setDay(today());choose(id)}
+function addRou(nm){
+  if(!ready)return;const l=rous(),t=Date.now(),id=newId(t),out=[];
+  // Fixa os nomes automáticos, para não mudarem de número nem a primeira desaparecer se estiver vazia.
+  for(const r of l)if(!RO.has(r.id)||!r.nome)out.push([RD+r.id,{...r,nome:rouName(r.id)}]);
+  const names=new Set(l.map(r=>rouName(r.id)));let k=l.length+1;while(names.has('Roleta '+k))k++;
+  out.push([RD+id,{id,nome:nm.trim().slice(0,40)||'Roleta '+k,criada:t}]);
+  for(const[a,b]of out)local(a,b);useRou(id);putAll(out);go('jogar');
+}
+function removeRou(id){
+  closeDetail();const out=[...S.values()].filter(s=>rou(s)===id).map(s=>[s.id,null]);out.push([RD+id,null]);
+  const o=rous().find(r=>r.id!==id);mexer=null;flash='';if(rid===id){want=o?o.id:BASE;store.set(ROL,want);active=null}putAll(out);
+}
+function renderRous(){
+  const btn=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.disabled=!ready;b.onclick=f;return b};
+  const foco=document.activeElement&&document.activeElement.id==='rren';$('radd').disabled=!ready;
+  $('rlist').replaceChildren(...rous().map(r=>{
+    const d=el('div','rou'),a=el('div','row'),on=r.id===rid,l=[...S.values()].filter(s=>rou(s)===r.id&&s.nums.length),q=l.reduce((t,s)=>t+s.nums.length,0),fim=()=>{mexer=null;render()};
+    a.style.marginTop='8px';d.append(el('b','',rouName(r.id)),el('p','small',(on?'Em uso. ':'')+`${plural(l.length,'sessão','sessões')}, ${plural(q,'rodada','rodadas')}`));
+    if(!on)a.append(btn('Usar','btn',()=>{useRou(r.id);go('jogar')}));
+    a.append(btn('Mudar nome','btn line',()=>{mexer={id:r.id,nome:rouName(r.id)};render()}),btn('Apagar roleta','btn line',()=>{mexer={id:r.id};render()}));d.append(a);
+    if(mexer&&mexer.id===r.id){const b=el('div','box'),w=el('div','row');w.style.marginTop='10px';
+      if('nome'in mexer){const i=el('input');i.type='text';i.id='rren';i.maxLength=40;i.value=mexer.nome;i.setAttribute('aria-label','Nome da roleta');i.oninput=()=>{mexer.nome=i.value};
+        b.append(i);w.append(btn('Guardar','btn',()=>{const n=mexer.nome.trim()||rouName(r.id);mexer=null;put(RD+r.id,{...r,nome:n})}),btn('Cancelar','btn line',fim))}
+      else{b.append(el('p','',`Apagar "${rouName(r.id)}" e todos os seus números? Não dá para recuperar.`));w.append(btn('Apagar roleta','btn',()=>removeRou(r.id)),btn('Manter','btn line',fim))}
+      b.append(w);d.append(b)}
+    return d}));
+  if(foco&&$('rren'))$('rren').focus({preventScroll:true});
+}
 /* passar dados: texto com todas as sessões, para copiar e colar */
 async function copyData(){
-  const l=sorted().filter(s=>s.nums.length);if(!ready||!l.length){$('bok').textContent='Ainda não há rodadas para copiar.';return}
-  const o=$('bout');o.value=JSON.stringify({roleta120:1,nome,sessoes:l.map(({id,dia,criada,passada,nums})=>({id,dia,criada,passada,nums}))});o.hidden=false;
+  const l=byDay([...S.values()]).filter(s=>s.nums.length),rs=rous(),v=rs.length>1?2:1;if(!ready||!l.length){$('bok').textContent='Ainda não há rodadas para copiar.';return}
+  const o=$('bout');o.value=JSON.stringify({roleta120:v,nome,...(v===2?{roletas:rs.map(r=>({...r,nome:rouName(r.id)}))}:{}),sessoes:l.map(s=>({id:s.id,...(v===2?{roleta:rou(s)}:{}),dia:s.dia,criada:s.criada,passada:s.passada,nums:s.nums}))});o.hidden=false;
   let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch{o.select();try{ok=document.execCommand('copy')}catch{}}
   $('bok').textContent=ok?`Copiado: ${plural(l.length,'sessão','sessões')}.`:'Não consegui copiar sozinho. Seleciona o texto acima e copia-o.';
 }
+// Formato 1: uma só roleta, entra na que estiver em uso. Formato 2: cada sessão traz a sua roleta.
 // Junta por id. Se a mesma sessão existir dos dois lados, fica a que tem mais rodadas.
 function joinData(){
   let d=null;try{d=JSON.parse($('bin').value.trim())}catch{}
   if(!ready)return;
-  if(!d||d.roleta120!==1||!Array.isArray(d.sessoes)){$('bok').textContent='Este texto não são dados da Roleta 120, ou está incompleto. Copia-o outra vez.';return}
-  const out=[];for(const x of d.sessoes){const id=x&&x.id;if(typeof id!=='string'||!/^[\w-]{1,60}$/.test(id)||id===PERFIL)continue;
-    const c=clean(id,x),h=S.get(id);if(c&&c.nums.length&&(!h||c.nums.length>h.nums.length))out.push([id,c])}
+  if(!d||![1,2].includes(d.roleta120)||!Array.isArray(d.sessoes)){$('bok').textContent='Este texto não são dados da Roleta 120, ou está incompleto. Copia-o outra vez.';return}
+  const out=[],vazia=!inR().some(s=>s.nums.length);for(const x of d.sessoes){const id=x&&x.id;if(typeof id!=='string'||!/^[\w-]{1,60}$/.test(id)||id===PERFIL||id.startsWith(RD))continue;
+    const h=S.get(id),c=clean(id,{...x,roleta:d.roleta120===2?x.roleta:h?rou(h):rid});if(c&&c.nums.length&&(!h||c.nums.length>h.nums.length))out.push([id,c])}
   if(!nome&&!me.name&&cleanName(d)){nome=cleanName(d);dirty[PERFIL]={nome}}
-  if(!cur()||!cur().nums.length){const a=out.map(x=>x[1]).filter(s=>!s.passada&&s.nums.length<R.MAX).sort((a,b)=>b.criada-a.criada)[0];if(a){active=a.id;store.set(ACT,active)}}
+  const n=out.length,usadas=new Set(out.map(x=>rou(x[1])));
+  if(d.roleta120===2)for(const x of Array.isArray(d.roletas)?d.roletas:[]){const c=x&&cleanR(x.id,x),h=c&&RO.get(c.id);if(c&&usadas.has(c.id)&&!(h&&h.nome))out.push([RD+c.id,c])}
+  if(vazia&&n&&!usadas.has(rid)){for(const[k,v]of out)local(k,v);choose([...usadas][0])}
+  if(!cur()||!cur().nums.length){const a=out.slice(0,n).map(x=>x[1]).filter(s=>rou(s)===rid&&!s.passada&&s.nums.length<R.MAX).sort((a,b)=>b.criada-a.criada)[0];if(a){S.set(a.id,a);setActive(a.id)}}
   flash='';putAll(out);$('bin').value='';
-  $('bok').textContent=out.length?`${plural(out.length,'sessão junta','sessões juntas')} às tuas.`:'Já tinhas todas estas sessões.';
+  $('bok').textContent=n?`${plural(n,'sessão junta','sessões juntas')} às tuas.`:'Já tinhas todas estas sessões.';
 }
 /* atualizações: o botão precisa do APK 1.2 ou mais recente */
 const UP=window.Atualizador;let novidade='';
@@ -393,15 +463,17 @@ $('vn').textContent=`Versão ${VERSAO}`+(UP?`, APK ${UP.apk()}.`:APK?'. Para atu
 $('vb').hidden=!UP;$('vb').onclick=$('updb').onclick=runUpdate;
 if(UP){if(store.get('roleta120-atualizada')==='1'){store.set('roleta120-atualizada','');$('vr').textContent=`App atualizada para a versão ${VERSAO}.`}
   if(UP.pendente())setUpdate('nova')}
-const views=['jogar','sessoes','aprender','conta'];
+const views=['jogar','sessoes','aprender','conta','roletas'];
 const view=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
 function go(v){if(view()!==v)location.hash=v;else render()}
 function render(){
   const v=view();for(const x of views)$('v-'+x).hidden=x!==v;
   for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn,conta:renderAccount})[v]();message();
+  ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn,conta:renderAccount,roletas:renderRous})[v]();
+  for(const e of document.querySelectorAll('.rsel b'))e.textContent=rouName(rid);message();
 }
 
+$('rform').onsubmit=e=>{e.preventDefault();const v=$('rnew').value;$('rnew').value='';addRou(v)};
 $('bcopy').onclick=copyData;$('bjoin').onclick=joinData;
 let typed=false;$('nome').oninput=()=>{typed=true;$('cok').textContent=''};
 $('cform').onsubmit=e=>{e.preventDefault();if(!ready)return;nome=$('nome').value.trim();typed=false;dirty[PERFIL]={nome};saveLocal();render();sync();$('cok').textContent=localOk?'Nome guardado.':'Não foi possível guardar o nome.'};
@@ -417,10 +489,10 @@ $('ins').onclick=()=>{inserting=!inserting;render()};
 $('esc').onclick=()=>{sel=-1;inserting=false;render()};
 $('del').onclick=()=>{const s=S.get(open);if(s&&sel>=0){const a=[...s.nums];a.splice(sel,1);sel=-1;flash='';change(s,a)}};
 $('date').onchange=e=>{const s=S.get(open);if(s&&/^\d{4}-\d\d-\d\d$/.test(e.target.value)&&e.target.value!==s.dia&&e.target.value<=today())put(s.id,{...s,dia:e.target.value})};
-$('cont').onclick=()=>{active=open;store.set(ACT,active);flash='';open=null;compute();render();go('jogar')};
+$('cont').onclick=()=>{setActive(open);flash='';open=null;compute();render();go('jogar')};
 $('rm').onclick=()=>{$('rmbox').hidden=false};$('rmno').onclick=()=>{$('rmbox').hidden=true};
 $('rmyes').onclick=()=>{const id=open;setDay(S.get(id).dia);open=null;adding=false;flash='';$('rmbox').hidden=true;put(id,null)};
-addEventListener('hashchange',()=>{closeDetail();render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{closeDetail();mexer=null;render();scrollTo(0,0)});
 
 /* arranque: primeiro saber de quem é a conta, só depois abrir os dados */
 const hot=window.claude&&claude.hot;let saved=null;
@@ -430,8 +502,8 @@ function restore(){const d=saved;saved=null;if(!d||!d.day)return;({day,cy,cm,add
   $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;$('bin').value=d.b||'';if(typeof d.n==='string'){typed=true;$('nome').value=d.n}render()}
 compute();render();
 (async()=>{
-  const slow=setTimeout(()=>{stale=true;if(known)ready=true;render()},10000);
-  const lost=()=>{clearTimeout(slow);offline=true;stale=false;ready=true;render()};
+  const slow=setTimeout(()=>{stale=true;if(known)ready=true;compute();render()},10000);
+  const lost=()=>{clearTimeout(slow);offline=true;stale=false;ready=true;compute();render()};
   let user=null;
   try{if(window.claude&&claude.use){user=await claude.use('user');if(user)me=await user.me()}}catch{}
   // Sem resposta sobre a pessoa, volta à última conta usada neste navegador.
@@ -445,7 +517,7 @@ compute();render();
   if(!db||(!me.isOwner&&!me.id))return lost();
   db.collection(PATH).onSnapshot(q=>{
     const keep=[...S.values()].filter(s=>!s.nums.length);
-    S.clear();for(const d of q.docs){if(d.id===PERFIL){nome=cleanName(d.data())||'';continue}const c=clean(d.id,d.data());if(c)S.set(d.id,c)}
+    S.clear();RO.clear();for(const d of q.docs){if(d.id.startsWith(RD)){const c=cleanR(d.id.slice(RD.length),d.data());if(c)RO.set(c.id,c);continue}if(d.id===PERFIL){nome=cleanName(d.data())||'';continue}const c=clean(d.id,d.data());if(c)S.set(d.id,c)}
     for(const s of keep)if(!S.has(s.id)&&(s.id===active||s.id===open))S.set(s.id,s);
     // Primeira visita de outra pessoa: criar o perfil mostra logo se ela pode guardar na conta ou só no aparelho.
     if(!me.isOwner&&!q.metadata.fromCache&&!offline&&!(PERFIL in dirty)&&!q.docs.some(d=>d.id===PERFIL))dirty[PERFIL]={nome};
