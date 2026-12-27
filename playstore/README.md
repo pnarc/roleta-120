@@ -28,7 +28,7 @@ Os dois ficheiros ficam fora do git. Guardar uma cópia noutro sítio.
 
 ### 3. Política de privacidade
 
-Em `PRIVACIDADE.md`, trocar os dois `[PREENCHER ...]` pelo nome e pelo contacto do responsável. Ficam públicos.
+O responsável e o contacto estão em `PRIVACIDADE.md`. São públicos: se mudarem, corrigir lá.
 
 ### 4. Criar o ficheiro para a loja
 
