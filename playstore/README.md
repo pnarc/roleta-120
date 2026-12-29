@@ -53,7 +53,7 @@ A ficha não deve prometer previsões nem ganhos: numa roleta justa nenhuma esta
 
 ## Anúncios e compras
 
-A versão 1.1 tinha um banner da AdMob e compras. Saíram na 1.2 porque a Google mostra publicamente a morada de quem vende na Play Store. O código está no commit `cf01fb6`.
+A versão 1.1 tinha um banner da AdMob e compras. Saíram na 1.2 porque a Google mostra publicamente a morada de quem vende na Play Store. O código está no commit `820d251`.
 
 ## Noutro computador
 

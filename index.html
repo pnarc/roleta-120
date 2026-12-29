@@ -168,7 +168,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <script src="engine.js"></script>
 <script>
 {
-const VERSAO=5;
+const VERSAO=6;
 const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
 // As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
 let KEY='roleta120-por-guardar', ACT='roleta120-ativa', ROL='roleta120-roleta', PATH='sessoes';
@@ -387,8 +387,8 @@ function renderAccount(){
   const rn=rous().length;$('cs').textContent=ready?`${rn>1?rn+' roletas, ':''}${plural(k,'sessão','sessões')}, ${plural(q,'rodada registada','rodadas registadas')}`:'A carregar a conta';
   if(!typed&&document.activeElement!==$('nome'))$('nome').value=n;$('csave').disabled=!ready;
   const local=ready&&offline;
-  $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta Claude';
-  $('cd').textContent=!ready?'':(local?APK?'Os teus números ficam só nesta app. Não passam para outro telemóvel sozinhos e perdem-se se a desinstalares ou limpares os dados dela.':'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
+  $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta';
+  $('cd').textContent=!ready?'':(local?APK?'Os teus números ficam só nesta app. Não passam para outro telemóvel sozinhos e perdem-se se a desinstalares ou limpares os dados dela.':'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
 }
 /* roletas */
 function choose(id){want=id;store.set(ROL,id);compute()}

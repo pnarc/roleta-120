@@ -15,11 +15,11 @@ Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipót
 
 ## Contas e dados
 
-A app corre como página no claude.ai. Cada pessoa tem as suas sessões e o seu cálculo:
+A app corre como página web. Cada pessoa tem as suas sessões e o seu cálculo:
 
 - Dono: coleção `sessoes`, que só ele lê e escreve.
 - Outras pessoas com permissão para guardar: `data/users/<id>`, que só a própria lê e escreve.
-- Visitantes sem conta Claude, ou sem permissão para guardar: só no navegador do aparelho.
+- Visitantes sem conta, ou sem permissão para guardar: só no navegador do aparelho.
 
 Cada roleta tem as suas sessões e o seu cálculo. Fica num documento `roleta-<id>` (`nome`, `criada`) ao lado das sessões, e cada sessão indica a sua no campo `roleta`. As que não têm esse campo são da primeira roleta (`principal`).
 
@@ -35,7 +35,7 @@ O APK leva a página dentro e funciona sem internet. Os números ficam só no te
 
 ## Atualizações
 
-- **Página no claude.ai:** a app aberta recarrega sozinha quando a página recebe uma versão nova. Uma alteração feita só neste repositório não chega lá.
+- **Página web:** a app aberta recarrega sozinha quando a página recebe uma versão nova. Uma alteração feita só neste repositório não chega lá.
 - **APK:** ao abrir, e no botão "Procurar atualização" do separador Conta, lê `versao.json` no ramo `main` deste repositório. Se for mais recente, descarrega `index.html`, `engine.js` e `fonts.css`, confirma as somas SHA-256 e mostra o botão "Atualizar". Só funciona com o repositório público. Depois de mudar um destes ficheiros, correr `android/versao.sh <número seguinte>`.
 - **Parte nativa do APK** (`android/`): exige instalar um APK novo, com `versionCode` maior e a mesma chave. Pôr o ficheiro em `apk/Roleta-120.apk` e correr `android/versao.sh`: a app avisa e abre a descarga.
 
