@@ -1,11 +1,5 @@
 plugins { id 'com.android.application' }
 
-// Números públicos de teste da Google: mostram anúncios de exemplo e não rendem nada.
-def TESTE_APP = 'ca-app-pub-3940256099942544~3347511713'
-def TESTE_BANNER = 'ca-app-pub-3940256099942544/6300978111'
-def admobApp = providers.gradleProperty('admobApp').getOrElse('').trim()
-def admobBanner = providers.gradleProperty('admobBanner').getOrElse('').trim()
-
 // chave.properties fica fora do git: ficheiro=, senha=, nome=
 def chave = new Properties()
 def ficheiroChave = rootProject.file('chave.properties')
@@ -31,25 +25,16 @@ android {
         }
     }
     buildTypes {
-        debug {
-            // Carregar nos próprios anúncios verdadeiros pode fechar a conta AdMob: aqui são sempre de teste.
-            manifestPlaceholders = [admobApp: TESTE_APP]
-            buildConfigField 'String', 'BANNER', "\"$TESTE_BANNER\""
-        }
         release {
-            manifestPlaceholders = [admobApp: admobApp ?: TESTE_APP]
-            buildConfigField 'String', 'BANNER', "\"${admobBanner ?: TESTE_BANNER}\""
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.pro'
             if (!chave.isEmpty()) signingConfig = signingConfigs.envio
         }
-        // Otimizada como a final, mas com anúncios de teste e uma chave que a Play Store recusa.
+        // Otimizada como a final, mas com uma chave que a Play Store recusa.
         ensaio {
             initWith release
             matchingFallbacks = ['release']
-            manifestPlaceholders = [admobApp: TESTE_APP]
-            buildConfigField 'String', 'BANNER', "\"$TESTE_BANNER\""
             signingConfig = signingConfigs.debug
         }
     }
@@ -86,10 +71,8 @@ androidComponents.onVariants(androidComponents.selector().all()) { v ->
     v.sources.assets.addGeneratedSourceDirectory(juntarPagina) { it.saida }
 }
 
-// Impede enviar por engano uma versão final com anúncios de teste, sem assinatura ou com a política por preencher.
+// Impede enviar por engano uma versão final sem assinatura ou com a política por preencher.
 def faltas = []
-if (!(admobApp ==~ /ca-app-pub-\d{16}~\d{10}/) || admobApp == TESTE_APP) faltas << 'admobApp em gradle.properties (tem ~)'
-if (!(admobBanner ==~ /ca-app-pub-\d{16}\/\d{10}/) || admobBanner == TESTE_BANNER) faltas << 'admobBanner em gradle.properties (tem /)'
 if (chave.isEmpty()) faltas << 'chave.properties'
 if (rootProject.file('PRIVACIDADE.md').getText('UTF-8').contains('[PREENCHER')) faltas << 'nome e contacto em PRIVACIDADE.md'
 def confirmar = tasks.register('confirmarVersaoFinal') {
@@ -99,7 +82,4 @@ tasks.configureEach { if (name == 'preReleaseBuild') dependsOn confirmar }
 
 dependencies {
     implementation 'androidx.activity:activity:1.13.1'
-    implementation 'com.android.billingclient:billing:9.2.1'
-    implementation 'com.google.android.gms:play-services-ads:25.6.0'
-    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- As sessões entram na cópia de segurança. A compra não: pergunta-se sempre à Google Play. -->
-<full-backup-content>
-    <exclude domain="sharedpref" path="loja.xml"/>
-</full-backup-content>

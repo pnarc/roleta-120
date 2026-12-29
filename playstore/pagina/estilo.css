@@ -90,5 +90,5 @@ nav a{font-size:clamp(12px,3.8vw,16px);padding-inline:2px}
 #v-jogar .play{row-gap:0}
 #top{margin-bottom:6px}
 #v-jogar .base{margin-top:12px}
-/* ecrãs baixos: o pano e os últimos números cabem sem deslizar, mesmo com o banner */
+/* ecrãs baixos: o pano e os últimos números cabem sem deslizar */
 @media(max-width:679px) and (max-height:700px){#v-jogar .pad button{min-height:38px}nav a{padding-block:11px}#v-jogar .bar{margin-bottom:8px}}

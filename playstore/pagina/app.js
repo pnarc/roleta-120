@@ -218,7 +218,7 @@ function texts(){
   document.documentElement.lang=I.atual();document.documentElement.dir=I.atual()==='ar'?'rtl':'ltr';
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=T(e.dataset.t);
   for(const e of document.querySelectorAll('[data-ta]'))e.setAttribute('aria-label',T(e.dataset.ta));
-  flash='';note='';$('bok').textContent='';render();window.aoMudarIdioma?.();
+  flash='';note='';$('bok').textContent='';if(window.App)$('vn').textContent=T('version',{v:App.versao()});render();
 }
 
 makePad($('pad'),spin);makePad($('pad2'),fix);makePad($('pad3'),n=>{note='';append([n])});
@@ -238,6 +238,7 @@ $('rm').onclick=()=>{$('rmbox').hidden=false};$('rmno').onclick=()=>{$('rmbox').
 $('rmyes').onclick=()=>{const id=open;setDay(S.get(id).dia);open=null;adding=false;flash='';$('rmbox').hidden=true;drop(id);render()};
 $('rform').onsubmit=e=>{e.preventDefault();closeDetail();addRou($('rnew').value);$('rnew').value='';flash='';setDay(today());compute();save();go('jogar')};
 $('start').onclick=()=>{visto=true;save();go('jogar');scrollTo(0,0)};$('how').onclick=()=>go('ajuda');
+if(window.App){$('privado').hidden=false;$('politica').onclick=()=>App.politica(I.atual())}
 $('bcopy').onclick=copyData;$('bjoin').onclick=joinData;
 for(const[k,n]of I.lista){const o=el('option','',n);o.value=k;$('lang').append(o)}
 $('lang').value=I.escolher(store.get('roleta120-idioma'));

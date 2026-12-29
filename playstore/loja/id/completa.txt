@@ -11,5 +11,3 @@ Statistik memerlukan dasar minimal 120 putaran. Sebelum itu, daftar hanya sement
 Data satu rolet hanya berlaku untuk rolet itu. Untuk setiap rolet lain, buat profil terpisah.
 
 Pada rolet yang adil, setiap putaran berdiri sendiri dan setiap angka berpeluang 1 dari 37. Statistik menggambarkan masa lalu: tidak meramalkan hasil dan tidak menambah peluang. Aplikasi ini adalah alat statistik, bukan permainan: tidak menyimulasikan rolet, tidak menerima taruhan, dan tidak memberi hadiah. Aplikasi ini ditujukan untuk orang dewasa.
-
-Ada satu iklan kecil yang bisa dihilangkan selamanya dengan satu kali pembayaran.

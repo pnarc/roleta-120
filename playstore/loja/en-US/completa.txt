@@ -11,5 +11,3 @@ The statistics need a base of at least 120 spins. Until then the list is only pr
 Data from one roulette only applies to that roulette. For every other wheel, create a separate profile.
 
 On a fair wheel each spin is independent and every number has a 1 in 37 chance. The statistics describe the past; they do not predict results or improve your odds. This app is a statistics tool, not a game: it does not simulate roulette, take bets or give prizes. It is intended for adults.
-
-It shows one small ad, which you can remove forever with a single payment.

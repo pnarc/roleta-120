@@ -11,5 +11,3 @@ La estadística necesita una base de al menos 120 tiradas. Hasta entonces, la li
 Los datos de una ruleta solo sirven para esa ruleta. Para cada una de las demás, crea un perfil aparte.
 
 En una ruleta justa cada tirada es independiente y cada número tiene 1 posibilidad entre 37. La estadística describe el pasado: no predice resultados ni aumenta la probabilidad de acertar. Esta app es una herramienta de estadística, no un juego: no simula la ruleta, no acepta apuestas ni da premios. Está destinada a adultos.
-
-Tiene un anuncio pequeño, que puedes quitar para siempre con un solo pago.

@@ -9,7 +9,6 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
@@ -22,8 +21,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 public class MainActivity extends ComponentActivity {
     // Endereço interno: ".invalid" nunca existe na internet, a página vem sempre de dentro da app.
@@ -32,8 +29,6 @@ public class MainActivity extends ComponentActivity {
     static final int PANO = 0xff0c5a3c;
 
     WebView web;
-    Loja loja;
-    Anuncios anuncios;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -43,10 +38,6 @@ public class MainActivity extends ComponentActivity {
         LinearLayout ecra = new LinearLayout(this);
         ecra.setOrientation(LinearLayout.VERTICAL);
         ecra.setBackgroundColor(PANO);
-        // O banner fica em cima: em baixo estaria colado ao menu e levava a toques sem querer.
-        FrameLayout espaco = new FrameLayout(this);
-        espaco.setBackgroundColor(0xff083f2a);
-        ecra.addView(espaco, new LinearLayout.LayoutParams(-1, -2));
 
         web = new WebView(this);
         web.setBackgroundColor(PANO);
@@ -54,7 +45,7 @@ public class MainActivity extends ComponentActivity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.addJavascriptInterface(new Cofre(this), "Cofre");
-        web.addJavascriptInterface(new Ponte(this), "Loja");
+        web.addJavascriptInterface(new Ponte(this), "App");
         web.setWebViewClient(new Cliente());
         ecra.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(ecra);
@@ -72,37 +63,14 @@ public class MainActivity extends ComponentActivity {
             }
         });
 
-        loja = new Loja(this);
-        anuncios = new Anuncios(this, espaco, !loja.semPub());
         web.loadUrl("https://" + SITIO + "/");
-        aoMudarSemPub();
     }
-
-    @Override protected void onResume() { super.onResume(); anuncios.continuar(); loja.atualizar(); }
-    @Override protected void onPause() { anuncios.pausar(); super.onPause(); }
 
     @Override
     protected void onDestroy() {
-        anuncios.desligar();
-        loja.fechar();
         ((android.view.ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
-    }
-
-    /** Chamado quando se sabe, ou muda, se a pessoa comprou. Só então começam os anúncios. */
-    void aoMudarSemPub() {
-        if (isDestroyed()) return;
-        if (loja.semPub()) anuncios.desligar(); else if (loja.sabida()) anuncios.ligar();
-    }
-
-    /** Aviso vazio: a página atualiza-se e mantém a mensagem que já tinha. */
-    void avisarPagina(String aviso) {
-        if (isDestroyed()) return;
-        try {
-            JSONObject o = loja.estado().put("mudarPrivacidade", anuncios.podeMudarPrivacidade());
-            web.evaluateJavascript("window.aoMudarLoja&&aoMudarLoja(" + o + "," + JSONObject.quote(aviso) + ")", null);
-        } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     void abrirPolitica(boolean portugues) {
