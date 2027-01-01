@@ -19,6 +19,8 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .small{font-size:14px;color:var(--soft)}
 .btn{background:var(--ivory);color:#12261c;border-radius:6px;padding:8px 16px;font-weight:600}
 .btn.line{background:none;color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--line)}
+#new1,#new2{position:relative;flex:none;white-space:nowrap;min-height:34px;padding:4px 12px;font-size:15px}
+#new1::after,#new2::after{content:'';position:absolute;inset:-5px 0} /* área de toque maior do que o botão */
 .btn:disabled{opacity:.45;cursor:default}
 .r{background:var(--red)}.b{background:var(--black)}.z{background:var(--zero)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
@@ -166,7 +168,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <script src="engine.js"></script>
 <script>
 {
-const VERSAO=7;
+const VERSAO=8;
 const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
 const PICKS=18, LUCK=PICKS/R.N; // quantos números sugerir, e quanto acertariam à sorte
 // As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
