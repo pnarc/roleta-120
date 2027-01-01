@@ -48,6 +48,7 @@ button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
 .rsel{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;font-weight:600}
 .rsel b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .rsel span{flex:none;font-size:14px;font-weight:400;color:var(--soft);border:1.5px solid var(--line);border-radius:6px;padding:3px 9px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px}.topo .rsel{min-width:0}
 #v-jogar .rsel{min-height:34px}#v-jogar .rsel span{padding-block:1px}
 .rou{border-bottom:1px solid #2c7355;padding:12px 0;max-width:560px}
 .rou>b{overflow-wrap:anywhere}
@@ -92,9 +93,9 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <div id="upd" hidden><span id="updt"></span><button class="btn" id="updb">Atualizar</button></div>
 <main>
 <section id="v-jogar" class="wrap" style="padding-top:4px">
-  <a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
-  <div class="head"><div><h1 id="title">Roleta 120</h1><p class="small" id="count">A carregar as sessões</p></div>
+  <div class="topo"><a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
   <button class="btn" id="new1" hidden>Nova sessão</button></div>
+  <h1 id="title">Roleta 120</h1><p class="small" id="count">A carregar as sessões</p>
   <div class="bar"><i id="prog" style="width:0"></i></div>
   <div class="play"><div>
     <div id="top"></div>
@@ -168,7 +169,7 @@ nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
 <script src="engine.js"></script>
 <script>
 {
-const VERSAO=8;
+const VERSAO=9;
 const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
 const PICKS=18, LUCK=PICKS/R.N; // quantos números sugerir, e quanto acertariam à sorte
 // As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
