@@ -47,14 +47,14 @@
       s.mix[n] = v;
     }
   }
-  // Os PICKS maiores. Empates: mais saídas no total, depois o que saiu há menos tempo.
-  function best(s, p) {
+  // Os `picks` maiores. Empates: mais saídas no total, depois o que saiu há menos tempo.
+  function best(s, p, picks) {
     const better = (a, b) => Math.abs(p[a] - p[b]) > 1e-12 ? p[a] > p[b]
       : s.total[a] !== s.total[b] ? s.total[a] > s.total[b] : s.seen[a] > s.seen[b];
     const out = [];
     for (let n = 0; n < N; n++) {
       let k = out.length; while (k > 0 && better(n, out[k - 1])) k--;
-      if (k < PICKS) { out.splice(k, 0, n); if (out.length > PICKS) out.pop(); }
+      if (k < picks) { out.splice(k, 0, n); if (out.length > picks) out.pop(); }
     }
     return out;
   }
@@ -70,7 +70,8 @@
     s.seen[x] = s.spins; s.last = x; s.spins++;
   }
   // sessions: [{id, nums}] por ordem; a última é a que está a decorrer.
-  function replay(sessions) {
+  // picks: quantos números sugerir. Sem ele são 9, que é o que a versão da Play Store usa.
+  function replay(sessions, picks = PICKS) {
     const s = create(), hits = zeros(M), out = { rounds: {}, tested: 0, hits: 0 };
     for (const ses of sessions) {
       startSession(s);
@@ -79,9 +80,9 @@
         predict(s);
         let rank = null; // null: ainda não havia dados para prever
         if (s.spins > 0) {
-          rank = best(s, s.mix).indexOf(x) + 1;
+          rank = best(s, s.mix, picks).indexOf(x) + 1;
           out.tested++; if (rank) out.hits++;
-          for (let m = 1; m < M; m++) if (best(s, s.P[m]).includes(x)) hits[m]++;
+          for (let m = 1; m < M; m++) if (best(s, s.P[m], picks).includes(x)) hits[m]++;
         }
         list.push(rank);
         learn(s, x);
@@ -89,7 +90,7 @@
     }
     if (!sessions.length) startSession(s);
     predict(s);
-    out.next = s.spins ? best(s, s.mix).map(n => ({ n, p: s.mix[n] })) : [];
+    out.next = s.spins ? best(s, s.mix, picks).map(n => ({ n, p: s.mix[n] })) : [];
     out.mix = Array.from(s.mix); out.spins = s.spins; out.total = Array.from(s.total);
     out.methods = METHODS.map((m, i) => ({ ...m, weight: s.w[i], hits: hits[i] }));
     return out;

@@ -33,3 +33,11 @@ test('numa roleta justa fica perto do acaso', () => {
   const r = R.replay(sessions(100, () => rnd() * 37 | 0));
   assert.ok(Math.abs(r.hits / r.tested - R.CHANCE) < 0.016);
 });
+
+test('com 18 números, os primeiros 9 são os mesmos', () => {
+  const s = sessions(3, () => rnd() * 37 | 0), a = R.replay(s), b = R.replay(s, 18);
+  assert.equal(a.next.length, 9);
+  assert.equal(new Set(b.next.map(x => x.n)).size, 18);
+  assert.deepEqual(b.next.slice(0, 9), a.next);
+  assert.ok(b.hits > a.hits);
+});

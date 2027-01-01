@@ -1,6 +1,6 @@
 # Roleta 120
 
-App para registar rodadas de roleta europeia (0 a 36) em sessões de 120, organizadas por dias. Depois de cada número mostra 9 números, do mais para o menos provável segundo o que foi registado.
+App para registar rodadas de roleta europeia (0 a 36) em sessões de 120, organizadas por dias. Depois de cada número mostra 18 números, do mais para o menos provável segundo o que foi registado.
 
 Numa roleta justa cada número tem sempre 1 em 37. A lista não aumenta a hipótese de acertar, e a app compara sempre os acertos com o acaso.
 
@@ -40,3 +40,7 @@ O APK leva a página dentro e funciona sem internet. Os números ficam só no te
 - **Parte nativa do APK** (`android/`): exige instalar um APK novo, com `versionCode` maior e a mesma chave. Pôr o ficheiro em `apk/Roleta-120.apk` e correr `android/versao.sh`: a app avisa e abre a descarga.
 
 APK mais recente: [apk/Roleta-120.apk](https://github.com/pnarc/roleta-120/raw/main/apk/Roleta-120.apk)
+
+## Voltar à versão com 9 números
+
+A versão 6, com 9 números, está no ramo `versao-6-9-numeros`. Para voltar a ela: pôr `index.html` e `engine.js` desse ramo no `main` e correr `android/versao.sh` com um número maior do que o atual, porque as apps só aceitam versões mais recentes. Os números registados mantêm-se.
