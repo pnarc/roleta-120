@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Roleta 120</title>
+<meta name="claude:search" content="Registo de rodadas de roleta europeia, do 0 ao 36, em sessões de 120 organizadas num calendário, onde também se juntam rodadas de dias passados. A pessoa toca no número que saiu e vê 9 números ordenados por estimativa, recalculados a cada rodada, com os acertos comparados com o acaso. Cada pessoa tem a sua conta e as suas sessões. Parece um pano de roleta verde com casas vermelhas e pretas. Também: roulette tracker, estatística da roleta.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--felt:#0c5a3c;--deep:#083f2a;--line:#5f9a80;--ivory:#f8f3e4;--soft:#cfe3d6;--red:#c4122f;--black:#141414;--zero:#12a05f;--hit:#ffe066}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--felt);color:var(--ivory);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:76px;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
+h1{font-size:26px}h2{font-size:32px}h3{font-size:22px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.wrap{max-width:1000px;margin:auto;padding:14px 16px}
+.small{font-size:14px;color:var(--soft)}
+.btn{background:var(--ivory);color:#12261c;border-radius:6px;padding:8px 16px;font-weight:600}
+.btn.line{background:none;color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.r{background:var(--red)}.b{background:var(--black)}.z{background:var(--zero)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.bar{height:6px;background:var(--deep);border-radius:3px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--ivory)}
+#upd{display:flex;justify-content:center;align-items:center;gap:14px;background:var(--deep);padding:8px 16px;font-weight:600}
+#msg{background:var(--ivory);color:#12261c;padding:10px 16px;font-size:15px;text-align:center}
+.top{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px 0;margin:0 -3px;padding:0;list-style:none}
+.top li{text-align:center;grid-column:span 4;padding:0 3px}
+.top li:nth-child(-n+4){grid-column:span 5}
+.top .num{display:grid;place-items:center;color:#fff;border:2px solid var(--ivory);border-radius:7px;height:32px;font-size:23px}
+.top li:nth-child(-n+4) .num{height:40px;font-size:31px}
+.top span{display:block;font-size:13px;line-height:1.25;margin-top:1px;white-space:nowrap;color:var(--soft)}
+.blank{border:2px dashed var(--line);border-radius:8px;padding:22px 16px;text-align:center}
+.note{margin:6px 0 8px;line-height:1.3}
+#last{font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid var(--ivory);border-radius:8px;overflow:hidden;gap:1.5px;background:var(--ivory)}
+.pad button{min-height:42px;color:#fff;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:0}
+.pad button:first-child{grid-column:1/-1}
+.pad button:active{background:var(--ivory);color:#111}
+.pad button:disabled{opacity:.55}
+.pad button:focus-visible{outline-offset:-4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.strip{display:flex;gap:4px;flex:1;overflow:hidden}
+.chip{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:5px;color:#fff;font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;border:2px solid transparent;padding:0}
+.hit{border-color:var(--hit)}
+.rsel{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;font-weight:600}
+.rsel b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rsel span{flex:none;font-size:14px;font-weight:400;color:var(--soft);border:1.5px solid var(--line);border-radius:6px;padding:3px 9px}
+#v-jogar .rsel{min-height:34px}#v-jogar .rsel span{padding-block:1px}
+.rou{border-bottom:1px solid #2c7355;padding:12px 0;max-width:560px}
+.rou>b{overflow-wrap:anywhere}
+.day{margin-top:22px}
+.day>h3{border-bottom:1.5px solid var(--line);padding-bottom:6px}
+.ses{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;padding:12px 0;border-bottom:1px solid #2c7355}
+.ses b{font-weight:600}.ses .small{grid-column:1/-1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 4px;max-width:560px}
+.cal span{text-align:center;font-size:14px;color:var(--soft)}
+.cal button{height:50px;padding:0;background:var(--deep);border-radius:6px;font:700 20px/1 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-content:center;gap:3px}
+.cal button small{font:500 13px/1 Barlow,system-ui,sans-serif}
+.cal .has{background:var(--ivory);color:#12261c}
+.cal .now{box-shadow:inset 0 0 0 2px var(--line)}
+.cal [aria-pressed=true]{outline:3px solid var(--hit);outline-offset:0}
+.cal button:disabled{background:none;opacity:.4;cursor:default}
+.month{display:flex;justify-content:space-between;align-items:center;margin-top:12px;max-width:560px}
+.month .btn{width:48px;padding:0;font-size:22px}
+textarea,select,input[type=text],#nome{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--felt);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{min-height:92px;display:block;resize:vertical}
+summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
+label{display:block;margin:0 0 4px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:12px 0}
+.cells .chip{width:100%;height:44px;min-height:44px;font-size:20px}
+.cells .sel{outline:3px solid var(--ivory);outline-offset:1px}
+input[type=date]{background:var(--deep);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;font-size:16px}
+.box{background:var(--deep);border-radius:8px;padding:14px;margin:14px 0}
+.cmp{display:grid;gap:10px;margin:14px 0}
+.cmp div{display:grid;grid-template-columns:auto 1fr;justify-content:space-between;gap:4px}
+.cmp strong{text-align:right;font-size:18px}
+.track{grid-column:1/-1;height:14px;background:var(--deep);border-radius:3px;display:block}
+.track i{display:block;height:100%;background:var(--ivory);border-radius:3px;min-width:2px}.track.h i{background:var(--hit)}
+.met{padding:12px 0;border-bottom:1px solid #2c7355;display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+.met .track{height:8px;margin:3px 0}.met .small{grid-column:1/-1}
+#wheel{display:block;width:100%;max-width:460px;margin:10px auto}
+.cols{display:grid;gap:26px;margin-top:14px}
+nav{position:fixed;inset:auto 0 0;background:var(--deep);display:flex;justify-content:center;border-top:1.5px solid var(--line)}
+nav a{flex:1;max-width:200px;text-align:center;padding:16px 4px;color:var(--soft);text-decoration:none;font-weight:600;border-top:4px solid transparent;margin-top:-1.5px}
+nav a[aria-current]{color:var(--ivory);border-color:var(--ivory)}
+@media(min-width:680px){.cols,.play{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}.pad button{min-height:52px}}
+</style></head><body>
+<div id="msg" role="status" hidden></div>
+<div id="upd" hidden><span id="updt"></span><button class="btn" id="updb">Atualizar</button></div>
+<main>
+<section id="v-jogar" class="wrap" style="padding-top:4px">
+  <a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
+  <div class="head"><div><h1 id="title">Roleta 120</h1><p class="small" id="count">A carregar as sessões</p></div>
+  <button class="btn" id="new1" hidden>Nova sessão</button></div>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div class="play"><div>
+    <div id="top"></div>
+    <p class="small note">Numa roleta justa cada número tem sempre 1 em 37 (2,7%). Esta lista resume o que registaste e não aumenta a hipótese de acertar.</p>
+  </div><div>
+    <div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><p id="last" role="status" style="flex:1"></p><button class="btn line" id="undo" style="flex:none">Anular</button></div>
+    <div id="pad" class="pad"></div>
+    <div class="row" style="margin-top:10px"><div class="strip" id="strip" aria-label="Últimos números, do mais recente para o mais antigo"></div></div>
+  </div></div>
+</section>
+<section id="v-sessoes" class="wrap" hidden>
+  <div id="list"><a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a><div class="head"><h2>Sessões</h2><button class="btn" id="new2">Nova sessão</button></div>
+    <div class="month"><button class="btn line" id="prev" aria-label="Mês anterior">‹</button><h3 id="mon" aria-live="polite"></h3><button class="btn line" id="next" aria-label="Mês seguinte">›</button></div>
+    <div class="cal" id="cal"></div><p class="small">Os dias claros têm rodadas registadas. O valor pequeno é quantas.</p>
+    <div id="days"></div></div>
+  <div id="detail" hidden>
+    <button class="btn line" id="back">Todas as sessões</button>
+    <h2 id="dt" style="margin-top:16px"></h2><p class="small" id="ds"></p>
+    <button class="btn" id="addopen" style="margin-top:14px">Adicionar rodadas</button>
+    <div class="box" id="add" hidden>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:10px"><p id="at" role="status" style="flex:1;font-weight:600"></p><button class="btn line" id="undo3" style="flex:none">Anular</button></div>
+      <div id="pad3" class="pad"></div>
+      <details id="pdet"><summary>Colar uma lista de números</summary>
+        <label for="ptext">Números separados por espaços ou vírgulas</label><textarea id="ptext" inputmode="text" autocomplete="off" placeholder="17, 4, 0, 32"></textarea>
+        <label for="pord" style="margin-top:10px">Ordem da lista</label><select id="pord"><option value="a">Do mais antigo para o mais recente</option><option value="d">Do mais recente para o mais antigo</option></select>
+        <p id="perr" role="alert" style="margin-top:8px"></p><button class="btn" id="padd" style="margin-top:8px">Adicionar lista</button></details>
+      <button class="btn line" id="adddone" style="margin-top:10px">Concluir</button>
+    </div>
+    <div class="cells" id="cells"></div>
+    <p class="small" id="tip">Toca num número para o corrigir. Contorno amarelo: estava nos 9.</p>
+    <div class="box" id="edit" hidden><p id="et" style="font-weight:600;margin-bottom:10px"></p><div id="pad2" class="pad"></div>
+      <div class="row" style="margin-top:10px"><button class="btn line" id="ins" aria-pressed="false">Inserir antes</button><button class="btn line" id="del">Apagar número</button><button class="btn line" id="esc">Fechar</button></div></div>
+    <div class="row" style="margin-top:18px"><label for="date">Dia</label><input type="date" id="date"><button class="btn" id="cont">Continuar esta sessão</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn line" id="rm">Apagar sessão</button></div>
+    <div class="box" id="rmbox" hidden><p>Apagar esta sessão e todos os seus números? Não dá para recuperar.</p><div class="row" style="margin-top:10px"><button class="btn" id="rmyes">Apagar sessão</button><button class="btn line" id="rmno">Manter</button></div></div>
+  </div>
+</section>
+<section id="v-aprender" class="wrap" hidden>
+  <a class="rsel" href="#roletas" aria-label="Mudar de roleta"><b></b><span>Mudar</span></a>
+  <h2 id="lt"></h2><p id="lp" style="margin-top:8px;max-width:65ch"></p>
+  <div class="cmp" id="cmp"></div>
+  <div class="cols"><div><h3>Peso de cada método</h3>
+    <p class="small" style="margin-top:4px">Depois de cada número, os métodos que lhe davam mais hipótese ganham peso e os outros perdem. Um peso alto não prova que exista um padrão.</p>
+    <div id="mets"></div></div>
+  <div><h3>Quantas vezes saiu cada número</h3><p class="small" style="margin-top:4px">Pela ordem da roda, em todas as sessões desta roleta.</p><svg id="wheel" viewBox="-200 -200 400 400" role="img"></svg></div></div>
+</section>
+<section id="v-roletas" class="wrap" hidden>
+  <h2>Roletas</h2><p style="margin-top:8px;max-width:62ch">Cada roleta tem as suas sessões e o seu cálculo. Regista em cada uma só os números dessa roleta.</p>
+  <div id="rlist"></div>
+  <form class="box" id="rform" style="max-width:560px"><label for="rnew">Nome da nova roleta</label>
+    <input type="text" id="rnew" maxlength="40" autocomplete="off" placeholder="Casino e mesa"><button class="btn" id="radd" style="margin-top:10px">Criar roleta</button></form>
+</section>
+<section id="v-conta" class="wrap" hidden>
+  <h2 id="ct">Conta</h2><p class="small" id="cs" style="margin-top:4px"></p>
+  <form class="box" id="cform" style="max-width:560px"><label for="nome">O teu nome</label>
+    <div class="row" style="flex-wrap:nowrap"><input id="nome" maxlength="40" autocomplete="nickname" style="flex:1"><button class="btn" id="csave">Guardar</button></div>
+    <p class="small" id="cok" role="status" style="margin-top:8px"></p></form>
+  <h3 id="cw"></h3><p id="cd" style="margin-top:6px;max-width:62ch"></p>
+  <div class="box" style="max-width:560px"><h3>Passar os dados para outro sítio</h3>
+    <p class="small" style="margin:6px 0 12px">Copia os dados aqui, abre a app no outro lado e junta-os lá, neste mesmo separador.</p>
+    <button class="btn" id="bcopy">Copiar os meus dados</button>
+    <textarea id="bout" readonly aria-label="Os teus dados" style="margin-top:10px" hidden></textarea>
+    <label for="bin" style="margin-top:16px">Dados copiados do outro lado</label><textarea id="bin" autocomplete="off" spellcheck="false"></textarea>
+    <button class="btn line" id="bjoin" style="margin-top:10px">Juntar aos meus</button>
+    <p id="bok" role="status" style="margin-top:10px"></p></div>
+  <div class="box" style="max-width:560px"><h3>Versão da app</h3><p class="small" id="vn" style="margin:6px 0 12px"></p>
+    <button class="btn" id="vb" hidden>Procurar atualização</button><p id="vr" role="status" style="margin-top:10px"></p></div>
+</section>
+</main>
+<nav aria-label="Secções"><a href="#jogar">Jogar</a><a href="#sessoes">Sessões</a><a href="#aprender">Aprender</a><a href="#conta">Conta</a></nav>
+<script src="engine.js"></script>
+<script>
+{
+const VERSAO=5;
+const $=i=>document.getElementById(i), R=window.Roleta, WHO='roleta120-conta';
+// As chaves locais do dono não têm sufixo; as das outras pessoas têm o id da conta.
+let KEY='roleta120-por-guardar', ACT='roleta120-ativa', ROL='roleta120-roleta', PATH='sessoes';
+const RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const col=n=>n===0?'z':RED.has(n)?'r':'b';
+const pct=(v,d=1)=>(v*100).toFixed(d).replace('.',',')+'%';
+const pad2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const dayName=(s,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d).toLocaleDateString('pt-PT',o);return t[0].toUpperCase()+t.slice(1)};
+// No APK, Cofre é a gravação nativa: fica no disco antes de responder.
+const APK=!!window.Cofre;
+const store=APK?{get:k=>window.Cofre.ler(k),set:(k,v)=>window.Cofre.guardar(k,v)}
+  :{get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+
+const S=new Map();        // sessões: id -> {id,dia,criada,nums}
+let dirty={};             // alterações por guardar: id -> sessão, ou null se apagada
+let active=null, open=null, sel=-1, inserting=false;
+let adding=false, note='', day=null, cy=0, cm=0, ready=false, db=null, me={id:null,name:'',isOwner:false}, known=false, nome='', offline=false, stale=false, failed='', res=null, flash='';
+
+// Roletas: um documento 'roleta-<id>' cada, ao lado das sessões. Sessões sem roleta são da BASE, a primeira.
+const BASE='principal', RD='roleta-', RO=new Map();
+let want=BASE, rid=BASE, mexer=null;
+const isRou=x=>typeof x==='string'&&/^[\w-]{1,50}$/.test(x);
+const cleanR=(id,d)=>isRou(id)&&d&&typeof d.nome==='string'?{id,nome:d.nome.trim().slice(0,40),criada:Number(d.criada)||0}:null;
+const rou=s=>s.roleta||BASE, inR=()=>[...S.values()].filter(s=>rou(s)===rid);
+const mark=id=>id===BASE?{}:{roleta:id};
+// Também aparecem as roletas que só se conhecem pelas sessões, para nenhum número ficar escondido.
+function rous(){
+  const m=new Map(RO);for(const s of S.values())if(!m.has(rou(s)))m.set(rou(s),{id:rou(s),nome:'',criada:rou(s)===BASE?0:s.criada});
+  if(!m.size)m.set(BASE,{id:BASE,nome:'',criada:0});
+  return[...m.values()].sort((a,b)=>a.criada-b.criada||(a.id<b.id?-1:1));
+}
+const rouName=id=>{const l=rous(),i=l.findIndex(x=>x.id===id);return i<0?'Roleta':l[i].nome||'Roleta '+(i+1)};
+const clean=(id,d)=>{if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.dia)||!Array.isArray(d.nums))return null;
+  return{id,...(isRou(d.roleta)&&d.roleta!==BASE?{roleta:d.roleta}:{}),dia:d.dia,criada:Number(d.criada)||0,passada:d.passada===true,nums:d.nums.filter(n=>Number.isInteger(n)&&n>=0&&n<37).slice(0,R.MAX)}};
+// PERFIL é um documento ao lado das sessões, só com o nome escolhido.
+const PERFIL='perfil', cleanName=d=>d&&typeof d.nome==='string'?d.nome.slice(0,40):null;
+function openAccount(suffix){
+  KEY+=suffix;ACT+=suffix;ROL+=suffix;const w=store.get(ROL);if(isRou(w))want=w;
+  try{const o=JSON.parse(store.get(KEY)||'{}');for(const k in o){if(o[k]===null)dirty[k]=null;
+    else if(k===PERFIL){const n=cleanName(o[k]);if(n!==null)dirty[k]={nome:n}}
+    else if(k.startsWith(RD)){const c=cleanR(k.slice(RD.length),o[k]);if(c)dirty[k]=c}
+    else{const c=clean(k,o[k]);if(c)dirty[k]=c}}}catch{}
+  known=true;applyDirty();compute();restore();
+}
+
+const byDay=l=>l.sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:a.criada-b.criada), sorted=()=>byDay(inR());
+const cur=()=>S.get(active);
+function applyDirty(){for(const k in dirty)if(k===PERFIL)nome=dirty[k].nome;else local(k,dirty[k])}
+function local(k,v){const r=k.startsWith(RD),m=r?RO:S,i=r?k.slice(RD.length):k;v===null?m.delete(i):m.set(i,v)}
+const actKey=()=>rid===BASE?ACT:ACT+'~'+rid, setActive=id=>{active=id;store.set(actKey(),id)};
+function pickActive(){
+  // Enquanto os dados não chegam todos, mantém a roleta escolhida.
+  const l=rous(),now=!ready||stale||l.some(r=>r.id===want)?want:l[0].id;
+  if(now!==rid||active===null){rid=now;active=known?store.get(actKey()):null}
+  const a=S.get(active);if(!a||rou(a)!==rid){let best=null;for(const s of inR())if(!s.passada&&(!best||s.criada>best.criada))best=s;active=best?best.id:null}}
+function compute(){pickActive();const l=sorted().filter(s=>s.id!==active);l.push(cur()||{id:'',nums:[]});res=R.replay(l)}
+
+/* guardar: uma escrita de cada vez, com cópia local até ser confirmada */
+let busy=false,wait=0,timer=0;
+function putAll(l){for(const[id,val]of l){local(id,val);dirty[id]=val}saveLocal();compute();render();sync()}
+const put=(id,val)=>putAll([[id,val]]);
+let localOk=true;function saveLocal(){localOk=store.set(KEY,JSON.stringify(dirty))}
+async function sync(){
+  if(busy||!db||offline)return;const id=Object.keys(dirty)[0];if(!id)return;
+  busy=true;const v=dirty[id];
+  try{const ref=db.doc(PATH+'/'+id);
+    if(v===null)await ref.delete();else if(id===PERFIL)await ref.set({nome:v.nome});else if(id.startsWith(RD))await ref.set({nome:v.nome,criada:v.criada});else await ref.set({...(v.roleta?{roleta:v.roleta}:{}),dia:v.dia,criada:v.criada,nums:v.nums,...(v.passada?{passada:true}:{})});
+    if(dirty[id]===v){delete dirty[id];saveLocal()}wait=0;failed='';
+  }catch(e){const c=e&&e.code;
+    if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'||(!me.isOwner&&c==='invalid_argument'))offline=true; // sem escrita aqui: fica no aparelho
+    else{failed=c==='quota_exceeded'?'O espaço para guardar está cheio. Apaga sessões antigas.':'Há números por guardar. A tentar de novo.';wait=Math.min(60000,(wait||2000)*2)}}
+  busy=false;if(offline||view()==='conta')render();else message();clearTimeout(timer);if(Object.keys(dirty).length&&!offline)timer=setTimeout(sync,wait);
+}
+addEventListener('online',()=>{wait=0;sync()});
+function message(){
+  let t=failed;
+  if(offline&&!me.isOwner)t=localOk?'':'Não é possível guardar neste aparelho. Os números perdem-se ao fechar a página.';
+  else if(offline)t=localOk?'Sem ligação ao armazenamento. Os números novos ficam só neste aparelho.':'Sem ligação ao armazenamento. Os números perdem-se ao fechar a página.';
+  else if(!t&&stale)t='Ainda sem resposta do armazenamento. Podem faltar sessões na lista.';
+  $('msg').textContent=t;$('msg').hidden=!t;
+}
+
+/* ações */
+const change=(s,nums)=>put(s.id,{...s,nums});
+function newSession(){
+  const empty=inR().find(s=>!s.nums.length&&!s.passada);
+  if(empty){setActive(empty.id);if(empty.dia!==today())S.set(empty.id,{...empty,dia:today(),criada:Date.now()})}
+  else{const t=Date.now();setActive(newId(t));S.set(active,{id:active,...mark(rid),dia:today(),criada:t,nums:[]})}
+  flash='';compute();render();go('jogar');
+}
+function spin(n){
+  if(!ready)return;if(!cur())newSession();
+  const s=cur();if(s.nums.length>=R.MAX)return;
+  const had=res.next.map(x=>x.n),k=had.indexOf(n)+1;
+  flash=!had.length?`Saiu o ${n}.`:k?`Saiu o ${n}. Estava em ${k}.º lugar.`:`Saiu o ${n}. Não estava nos 9.`;
+  setActive(active);change(s,[...s.nums,n]);
+}
+function undo(){const s=cur();if(!s||!s.nums.length)return;flash=`Anulado o ${s.nums.at(-1)}.`;change(s,s.nums.slice(0,-1))}
+function fix(n){
+  const s=S.get(open);if(!s||sel<0)return;const a=[...s.nums];
+  if(inserting){if(a.length>=R.MAX)return;a.splice(sel,0,n)}else a[sel]=n;
+  sel=-1;inserting=false;flash='';change(s,a);
+}
+
+/* rodadas de dias passados */
+const newId=t=>'s'+t.toString(36)+Math.random().toString(36).slice(2,6);
+const past=(dia,t=Date.now())=>({id:newId(t),...mark(rid),dia,criada:t,passada:true,nums:[]});
+function dropDraft(){const s=S.get(open);if(s&&s.passada&&!s.nums.length&&!(s.id in dirty)){S.delete(s.id);compute()}}
+function show(id,add){open=id;sel=-1;inserting=false;adding=add;note='';$('rmbox').hidden=true;$('ptext').value='';$('perr').textContent='';$('pdet').open=false;render();scrollTo(0,0)}
+function closeDetail(){const s=S.get(open);if(s)setDay(s.dia);dropDraft();open=null;adding=false;sel=-1;inserting=false}
+function addPast(){const s=past(day);S.set(s.id,s);compute();show(s.id,true)}
+// Junta à sessão aberta; o que passar das 120 segue para novas sessões do mesmo dia.
+function append(list){
+  let s=S.get(open);if(!s||!ready)return;const out=[];let rest=list,t=Date.now();
+  while(rest.length){const room=R.MAX-s.nums.length;s={...s,nums:[...s.nums,...rest.slice(0,room)]};out.push([s.id,s]);rest=rest.slice(room);if(rest.length)s=past(s.dia,++t)}
+  open=s.id;flash='';
+  note=list.length===1?`Rodada ${s.nums.length}: saiu o ${list[0]}.`:`${list.length} números adicionados`+(out.length>1?` em ${out.length} sessões.`:'.');
+  putAll(out);
+}
+function paste(){
+  const tk=$('ptext').value.match(/\d+/g)||[],bad=tk.filter(x=>+x>36);
+  if(!tk.length||bad.length){$('perr').textContent=bad.length?`Só valem números de 0 a 36. Corrige: ${bad.slice(0,5).join(', ')}.`:'Escreve pelo menos um número.';return}
+  const l=tk.map(Number);if($('pord').value==='d')l.reverse();
+  $('ptext').value='';$('perr').textContent='';$('pdet').open=false;append(l);
+}
+function setDay(d){day=d;[cy,cm]=d.split('-').map(Number)}
+setDay(today());
+
+/* desenho */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function makePad(box,fn){for(let n=0;n<37;n++){const b=el('button',col(n),n);b.type='button';b.onclick=()=>fn(n);box.append(b)}}
+const lock=(box,v)=>{for(const b of box.children)b.disabled=v};
+const stats=id=>{const r=res.rounds[id]||[],t=r.filter(x=>x!==null);return{n:t.length,h:t.filter(Boolean).length}};
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const nth=s=>sorted().filter(x=>x.dia===s.dia).findIndex(x=>x.id===s.id)+1;
+
+function renderPlay(){
+  const s=cur(),len=s?s.nums.length:0,full=len>=R.MAX;
+  $('title').textContent=s?`${dayName(s.dia,{day:'numeric',month:'long'})}, sessão ${nth(s)}`:'Roleta 120';
+  const st=s?stats(s.id):{n:0,h:0};
+  $('count').textContent=!ready?'A carregar as sessões':full?`Sessão completa. ${plural(st.h,'acerto','acertos')} em ${st.n}.`:`Rodada ${len+1} de ${R.MAX}`+(st.n?`. ${plural(st.h,'acerto','acertos')} em ${st.n}.`:'');
+  $('prog').style.width=len/R.MAX*100+'%';
+  $('new1').hidden=!ready||!s||!(full||(len&&s.dia!==today()));
+  const box=$('top');box.replaceChildren();
+  if(ready&&res.next.length){const ol=el('ol','top');ol.setAttribute('aria-label','9 números, do mais para o menos provável');
+    res.next.forEach(({n,p},i)=>{const li=el('li');li.append(el('div','num '+col(n),n),el('span','',`${i+1}.º ${pct(p)}`));ol.append(li)});box.append(ol)}
+  else box.append(el('p','blank',ready?'Toca no primeiro número que sair. Os 9 números aparecem aqui.'+(offline&&!me.isOwner?' Ficam guardados só neste aparelho.':''):'A carregar as sessões'));
+  $('last').textContent=full?'Chegaste às 120 rodadas. Começa uma nova sessão.':flash||'Que número saiu?';
+  lock($('pad'),!ready||full);$('undo').disabled=!ready||!len;
+  const strip=$('strip');strip.replaceChildren();
+  if(s){const r=res.rounds[s.id];for(let i=len-1;i>=Math.max(0,len-14);i--)strip.append(el('span','chip '+col(s.nums[i])+(r[i]?' hit':''),s.nums[i]))}
+}
+function renderSessions(){
+  const o=S.get(open);$('list').hidden=!!o;$('detail').hidden=!o;
+  if(o)return renderDetail(o);
+  $('new2').disabled=!ready;renderCal();
+  const box=$('days');box.replaceChildren();
+  const l=sorted().filter(s=>s.dia===day&&s.nums.length),g=el('div','day');g.append(el('h3','',dayName(day)));
+  for(const s of l){const st=stats(s.id),b=el('button','ses');b.type='button';
+    b.append(el('b','',`Sessão ${nth(s)}`),el('span','',`${s.nums.length} de ${R.MAX}`),el('span','small',st.n?`${plural(st.h,'acerto','acertos')} em ${st.n} (${pct(st.h/st.n)})`:'Sem previsões ainda'));
+    b.onclick=()=>show(s.id,false);g.append(b)}
+  if(!l.length)g.append(el('p','small',ready?'Sem rodadas neste dia.':'A carregar as sessões'));g.lastChild.style.marginTop=l.length?'':'10px';
+  const add=el('button','btn','Adicionar rodadas deste dia');add.type='button';add.id='addday';add.disabled=!ready;add.style.marginTop='14px';add.onclick=addPast;g.append(add);box.append(g);
+}
+function renderCal(){
+  const t=today(),ym=cy+'-'+pad2(cm),n=new Date(cy,cm,0).getDate(),off=(new Date(cy,cm-1,1).getDay()+6)%7,c=$('cal');
+  $('mon').textContent=dayName(ym+'-01',{month:'long',year:'numeric'});$('next').disabled=ym>=t.slice(0,7);
+  const count={};for(const s of inR())count[s.dia]=(count[s.dia]||0)+s.nums.length;
+  const f=c.contains(document.activeElement)&&document.activeElement.dataset.d;
+  c.replaceChildren(...['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>el('span','',x)));
+  for(let d=1;d<=n;d++){const k=ym+'-'+pad2(d),q=count[k]||0,b=el('button',(q?'has':'')+(k===t?' now':''),d);b.type='button';b.dataset.d=k;
+    if(d===1)b.style.gridColumnStart=off+1;if(q)b.append(el('small','',q));
+    b.disabled=k>t;b.setAttribute('aria-pressed',k===day);b.setAttribute('aria-label',dayName(k)+(q?`, ${plural(q,'rodada','rodadas')}`:''));
+    b.onclick=()=>{day=k;render()};c.append(b);if(k===f)b.focus({preventScroll:true})}
+}
+function renderDetail(s){
+  const st=stats(s.id),r=res.rounds[s.id]||[];
+  $('dt').textContent=`Sessão ${nth(s)}`;
+  $('ds').textContent=`${dayName(s.dia)}. ${s.nums.length} de ${R.MAX} rodadas`+(st.n?`, ${plural(st.h,'acerto','acertos')} em ${st.n} (${pct(st.h/st.n)}).`:'.');
+  if(sel>=s.nums.length)sel=-1;
+  const full=s.nums.length>=R.MAX;$('addopen').hidden=adding||full||!ready;$('add').hidden=!adding;
+  $('at').textContent=note||`Que número saiu na rodada ${s.nums.length+1}? Começa pelo mais antigo.`;
+  if(adding&&full)$('at').textContent=(note?note+' ':'')+'Sessão completa.';
+  lock($('pad3'),full||!ready);$('undo3').disabled=!s.nums.length;$('pdet').hidden=full;$('rm').hidden=!s.nums.length;
+  const c=$('cells');c.replaceChildren();
+  s.nums.forEach((n,i)=>{const b=el('button','chip '+col(n)+(r[i]?' hit':'')+(i===sel?' sel':''),n);b.type='button';b.setAttribute('aria-label',`Rodada ${i+1}: ${n}`+(r[i]?`, ${r[i]}.º da lista`:''));b.onclick=()=>{sel=i;inserting=false;adding=false;renderDetail(s);$('edit').scrollIntoView({block:'nearest'})};c.append(b)});
+  $('tip').hidden=!s.nums.length;$('edit').hidden=sel<0;
+  if(sel>=0)$('et').textContent=inserting?`Que número falta antes da rodada ${sel+1}?`:`Rodada ${sel+1}: saiu o ${s.nums[sel]}. Toca no número certo.`;
+  $('ins').setAttribute('aria-pressed',inserting);$('ins').textContent=inserting?'Corrigir em vez de inserir':'Inserir antes';$('ins').disabled=!inserting&&s.nums.length>=R.MAX;
+  if(document.activeElement!==$('date'))$('date').value=s.dia;
+  $('date').max=today();$('cont').hidden=full||s.passada;$('cont').textContent=s.id===active?'Voltar ao jogo':'Continuar esta sessão';
+}
+function renderLearn(){
+  const{tested:n,hits:h}=res,e=n*R.CHANCE,z=n?(h-e)/Math.sqrt(n*R.CHANCE*(1-R.CHANCE)):0;
+  $('lt').textContent=n?`${plural(h,'acerto','acertos')} em ${plural(n,'rodada','rodadas')}`:'A aprendizagem começa na 2.ª rodada';
+  $('lp').textContent=!n?'Cada número que registas ensina a app. Aqui vês se os 9 números acertam mais do que 9 escolhidos à sorte.':
+    n<120?'Ainda são poucas rodadas para tirar conclusões.':
+    Math.abs(z)<2?'A diferença está dentro do que o acaso costuma dar.':
+    z>0?'Está acima do habitual, mas o acaso também dá desvios assim de vez em quando.':'Está abaixo do habitual. O acaso também dá desvios assim de vez em quando.';
+  const cmp=$('cmp');cmp.replaceChildren();
+  if(n)for(const[t,v,c]of[['Os 9 números da app',h/n,'track h'],['9 números à sorte',R.CHANCE,'track']]){const d=el('div');const k=el('span',c),i=el('i');i.style.width=Math.min(100,v/.7*100)+'%';k.append(i);d.append(el('span','',t),el('strong','',pct(v)),k);cmp.append(d)}
+  const m=$('mets');m.replaceChildren();
+  for(const x of[...res.methods].sort((a,b)=>b.weight-a.weight)){const d=el('div','met'),k=el('span','track'),i=el('i');i.style.width=x.weight*100+'%';k.append(i);
+    d.append(el('b','',x.name),el('b','',pct(x.weight,0)),k,el('span','small',x.desc+(n&&x.id!=='acaso'?` Sozinho acertava ${pct(x.hits/n)}.`:'')));m.append(d)}
+  const mx=Math.max(1,...res.total),A=2*Math.PI/37;let g='';
+  R.WHEEL.forEach((v,i)=>{const a=i*A,deg=a*180/Math.PI,c=res.total[v],L=c/mx*62,w=2*Math.PI*102/37-3,fill={r:'#c4122f',b:'#141414',z:'#12a05f'}[col(v)];
+    g+=`<g transform="rotate(${deg})"><path d="M${-100*Math.sin(A/2)} ${-100*Math.cos(A/2)}A100 100 0 0 1 ${100*Math.sin(A/2)} ${-100*Math.cos(A/2)}L${72*Math.sin(A/2)} ${-72*Math.cos(A/2)}A72 72 0 0 0 ${-72*Math.sin(A/2)} ${-72*Math.cos(A/2)}Z" fill="${fill}" stroke="#f8f3e4"/><text y="-81" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Barlow Condensed,Arial Narrow,sans-serif">${v}</text>`+
+    (c?`<rect x="${-w/2}" y="${-106-L}" width="${w}" height="${L}" fill="#f8f3e4"/><text y="${-112-L}" text-anchor="middle" font-size="13" fill="#f8f3e4" font-family="Barlow Condensed,Arial Narrow,sans-serif">${c}</text>`:'')+'</g>'});
+  g+=`<text y="6" text-anchor="middle" font-size="40" font-weight="700" fill="#f8f3e4" font-family="Barlow Condensed,Arial Narrow,sans-serif">${res.spins}</text><text y="26" text-anchor="middle" font-size="15" fill="#cfe3d6" font-family="Barlow,sans-serif">rodadas</text>`;
+  $('wheel').innerHTML=g;$('wheel').setAttribute('aria-label','Saídas por número: '+res.total.map((c,i)=>`${i}: ${c}`).join(', '));
+}
+function renderAccount(){
+  const n=nome||me.name;$('ct').textContent=n?`Conta de ${n}`:'Conta';
+  let q=0,k=0;for(const s of S.values())if(s.nums.length){k++;q+=s.nums.length}
+  const rn=rous().length;$('cs').textContent=ready?`${rn>1?rn+' roletas, ':''}${plural(k,'sessão','sessões')}, ${plural(q,'rodada registada','rodadas registadas')}`:'A carregar a conta';
+  if(!typed&&document.activeElement!==$('nome'))$('nome').value=n;$('csave').disabled=!ready;
+  const local=ready&&offline;
+  $('cw').textContent=!ready?'':local?'Guardado neste aparelho':'Guardado na tua conta Claude';
+  $('cd').textContent=!ready?'':(local?APK?'Os teus números ficam só nesta app. Não passam para outro telemóvel sozinhos e perdem-se se a desinstalares ou limpares os dados dela.':'Os teus números ficam só neste navegador. Não passam para outro telemóvel e perdem-se se limpares os dados do navegador.':'Entras com a tua conta Claude e encontras as mesmas sessões em qualquer aparelho.')+' Quem usa a app tem as suas próprias sessões e o seu próprio cálculo, e não vê os teus números.';
+}
+/* roletas */
+function choose(id){want=id;store.set(ROL,id);compute()}
+function useRou(id){closeDetail();mexer=null;flash='';setDay(today());choose(id)}
+function addRou(nm){
+  if(!ready)return;const l=rous(),t=Date.now(),id=newId(t),out=[];
+  // Fixa os nomes automáticos, para não mudarem de número nem a primeira desaparecer se estiver vazia.
+  for(const r of l)if(!RO.has(r.id)||!r.nome)out.push([RD+r.id,{...r,nome:rouName(r.id)}]);
+  const names=new Set(l.map(r=>rouName(r.id)));let k=l.length+1;while(names.has('Roleta '+k))k++;
+  out.push([RD+id,{id,nome:nm.trim().slice(0,40)||'Roleta '+k,criada:t}]);
+  for(const[a,b]of out)local(a,b);useRou(id);putAll(out);go('jogar');
+}
+function removeRou(id){
+  closeDetail();const out=[...S.values()].filter(s=>rou(s)===id).map(s=>[s.id,null]);out.push([RD+id,null]);
+  const o=rous().find(r=>r.id!==id);mexer=null;flash='';if(rid===id){want=o?o.id:BASE;store.set(ROL,want);active=null}putAll(out);
+}
+function renderRous(){
+  const btn=(t,c,f)=>{const b=el('button',c,t);b.type='button';b.disabled=!ready;b.onclick=f;return b};
+  const foco=document.activeElement&&document.activeElement.id==='rren';$('radd').disabled=!ready;
+  $('rlist').replaceChildren(...rous().map(r=>{
+    const d=el('div','rou'),a=el('div','row'),on=r.id===rid,l=[...S.values()].filter(s=>rou(s)===r.id&&s.nums.length),q=l.reduce((t,s)=>t+s.nums.length,0),fim=()=>{mexer=null;render()};
+    a.style.marginTop='8px';d.append(el('b','',rouName(r.id)),el('p','small',(on?'Em uso. ':'')+`${plural(l.length,'sessão','sessões')}, ${plural(q,'rodada','rodadas')}`));
+    if(!on)a.append(btn('Usar','btn',()=>{useRou(r.id);go('jogar')}));
+    a.append(btn('Mudar nome','btn line',()=>{mexer={id:r.id,nome:rouName(r.id)};render()}),btn('Apagar roleta','btn line',()=>{mexer={id:r.id};render()}));d.append(a);
+    if(mexer&&mexer.id===r.id){const b=el('div','box'),w=el('div','row');w.style.marginTop='10px';
+      if('nome'in mexer){const i=el('input');i.type='text';i.id='rren';i.maxLength=40;i.value=mexer.nome;i.setAttribute('aria-label','Nome da roleta');i.oninput=()=>{mexer.nome=i.value};
+        b.append(i);w.append(btn('Guardar','btn',()=>{const n=mexer.nome.trim()||rouName(r.id);mexer=null;put(RD+r.id,{...r,nome:n})}),btn('Cancelar','btn line',fim))}
+      else{b.append(el('p','',`Apagar "${rouName(r.id)}" e todos os seus números? Não dá para recuperar.`));w.append(btn('Apagar roleta','btn',()=>removeRou(r.id)),btn('Manter','btn line',fim))}
+      b.append(w);d.append(b)}
+    return d}));
+  if(foco&&$('rren'))$('rren').focus({preventScroll:true});
+}
+/* passar dados: texto com todas as sessões, para copiar e colar */
+async function copyData(){
+  const l=byDay([...S.values()]).filter(s=>s.nums.length),rs=rous(),v=rs.length>1?2:1;if(!ready||!l.length){$('bok').textContent='Ainda não há rodadas para copiar.';return}
+  const o=$('bout');o.value=JSON.stringify({roleta120:v,nome,...(v===2?{roletas:rs.map(r=>({...r,nome:rouName(r.id)}))}:{}),sessoes:l.map(s=>({id:s.id,...(v===2?{roleta:rou(s)}:{}),dia:s.dia,criada:s.criada,passada:s.passada,nums:s.nums}))});o.hidden=false;
+  let ok=false;try{await navigator.clipboard.writeText(o.value);ok=true}catch{o.select();try{ok=document.execCommand('copy')}catch{}}
+  $('bok').textContent=ok?`Copiado: ${plural(l.length,'sessão','sessões')}.`:'Não consegui copiar sozinho. Seleciona o texto acima e copia-o.';
+}
+// Formato 1: uma só roleta, entra na que estiver em uso. Formato 2: cada sessão traz a sua roleta.
+// Junta por id. Se a mesma sessão existir dos dois lados, fica a que tem mais rodadas.
+function joinData(){
+  let d=null;try{d=JSON.parse($('bin').value.trim())}catch{}
+  if(!ready)return;
+  if(!d||![1,2].includes(d.roleta120)||!Array.isArray(d.sessoes)){$('bok').textContent='Este texto não são dados da Roleta 120, ou está incompleto. Copia-o outra vez.';return}
+  const out=[],vazia=!inR().some(s=>s.nums.length);for(const x of d.sessoes){const id=x&&x.id;if(typeof id!=='string'||!/^[\w-]{1,60}$/.test(id)||id===PERFIL||id.startsWith(RD))continue;
+    const h=S.get(id),c=clean(id,{...x,roleta:d.roleta120===2?x.roleta:h?rou(h):rid});if(c&&c.nums.length&&(!h||c.nums.length>h.nums.length))out.push([id,c])}
+  if(!nome&&!me.name&&cleanName(d)){nome=cleanName(d);dirty[PERFIL]={nome}}
+  const n=out.length,usadas=new Set(out.map(x=>rou(x[1])));
+  if(d.roleta120===2)for(const x of Array.isArray(d.roletas)?d.roletas:[]){const c=x&&cleanR(x.id,x),h=c&&RO.get(c.id);if(c&&usadas.has(c.id)&&!(h&&h.nome))out.push([RD+c.id,c])}
+  if(vazia&&n&&!usadas.has(rid)){for(const[k,v]of out)local(k,v);choose([...usadas][0])}
+  if(!cur()||!cur().nums.length){const a=out.slice(0,n).map(x=>x[1]).filter(s=>rou(s)===rid&&!s.passada&&s.nums.length<R.MAX).sort((a,b)=>b.criada-a.criada)[0];if(a){S.set(a.id,a);setActive(a.id)}}
+  flash='';putAll(out);$('bin').value='';
+  $('bok').textContent=n?`${plural(n,'sessão junta','sessões juntas')} às tuas.`:'Já tinhas todas estas sessões.';
+}
+/* atualizações: o botão precisa do APK 1.2 ou mais recente */
+const UP=window.Atualizador;let novidade='';
+function setUpdate(kind){novidade=kind;$('upd').hidden=!kind;$('updt').textContent=kind==='apk'?'Há um APK novo.':'Há uma versão nova.';$('updb').textContent=kind==='apk'?'Descarregar':'Atualizar';
+  $('vb').textContent=kind==='apk'?'Descarregar o APK novo':kind?'Atualizar agora':'Procurar atualização'}
+function runUpdate(){
+  if(novidade==='apk'){UP.descarregarApk();$('vr').textContent='Quando a descarga acabar, abre o ficheiro e instala por cima, sem desinstalares a app.';return}
+  if(novidade){store.set('roleta120-atualizada','1');UP.aplicar();return}
+  $('vb').disabled=true;$('vr').textContent='A procurar...';UP.procurar();
+}
+window.aoProcurar=(r,asked)=>{
+  $('vb').disabled=false;if(r==='nova'||r==='apk')setUpdate(r);
+  if(!asked)return;
+  if(r==='nova'){runUpdate();return}
+  $('vr').textContent=r==='apk'?'Há um APK novo para instalar.':r==='igual'?'Já tens a versão mais recente.':'Não consegui atualizar agora. Confirma se tens internet e tenta outra vez daqui a uns minutos.';
+};
+$('vn').textContent=`Versão ${VERSAO}`+(UP?`, APK ${UP.apk()}.`:APK?'. Para atualizar, fecha a app por completo e volta a abrir. O botão de atualizar vem no APK 1.2.':'. Esta página atualiza-se sozinha. Se vires uma versão antiga, fecha-a e volta a abrir.');
+$('vb').hidden=!UP;$('vb').onclick=$('updb').onclick=runUpdate;
+if(UP){if(store.get('roleta120-atualizada')==='1'){store.set('roleta120-atualizada','');$('vr').textContent=`App atualizada para a versão ${VERSAO}.`}
+  if(UP.pendente())setUpdate('nova')}
+const views=['jogar','sessoes','aprender','conta','roletas'];
+const view=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
+function go(v){if(view()!==v)location.hash=v;else render()}
+function render(){
+  const v=view();for(const x of views)$('v-'+x).hidden=x!==v;
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  ({jogar:renderPlay,sessoes:renderSessions,aprender:renderLearn,conta:renderAccount,roletas:renderRous})[v]();
+  for(const e of document.querySelectorAll('.rsel b'))e.textContent=rouName(rid);message();
+}
+
+$('rform').onsubmit=e=>{e.preventDefault();const v=$('rnew').value;$('rnew').value='';addRou(v)};
+$('bcopy').onclick=copyData;$('bjoin').onclick=joinData;
+let typed=false;$('nome').oninput=()=>{typed=true;$('cok').textContent=''};
+$('cform').onsubmit=e=>{e.preventDefault();if(!ready)return;nome=$('nome').value.trim();typed=false;dirty[PERFIL]={nome};saveLocal();render();sync();$('cok').textContent=localOk?'Nome guardado.':'Não foi possível guardar o nome.'};
+makePad($('pad'),spin);makePad($('pad2'),fix);
+$('undo').onclick=undo;$('new1').onclick=$('new2').onclick=newSession;
+$('back').onclick=()=>{closeDetail();render();scrollTo(0,0)};
+makePad($('pad3'),n=>append([n]));$('padd').onclick=paste;
+$('undo3').onclick=()=>{const s=S.get(open);if(s&&s.nums.length){note=`Anulado o ${s.nums.at(-1)}.`;flash='';change(s,s.nums.slice(0,-1))}};
+$('addopen').onclick=()=>{adding=true;sel=-1;note='';render()};$('adddone').onclick=()=>{closeDetail();render();scrollTo(0,0)};
+const month=k=>{const d=new Date(cy,cm-1+k,1);cy=d.getFullYear();cm=d.getMonth()+1;render()};
+$('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
+$('ins').onclick=()=>{inserting=!inserting;render()};
+$('esc').onclick=()=>{sel=-1;inserting=false;render()};
+$('del').onclick=()=>{const s=S.get(open);if(s&&sel>=0){const a=[...s.nums];a.splice(sel,1);sel=-1;flash='';change(s,a)}};
+$('date').onchange=e=>{const s=S.get(open);if(s&&/^\d{4}-\d\d-\d\d$/.test(e.target.value)&&e.target.value!==s.dia&&e.target.value<=today())put(s.id,{...s,dia:e.target.value})};
+$('cont').onclick=()=>{setActive(open);flash='';open=null;compute();render();go('jogar')};
+$('rm').onclick=()=>{$('rmbox').hidden=false};$('rmno').onclick=()=>{$('rmbox').hidden=true};
+$('rmyes').onclick=()=>{const id=open;setDay(S.get(id).dia);open=null;adding=false;flash='';$('rmbox').hidden=true;put(id,null)};
+addEventListener('hashchange',()=>{closeDetail();mexer=null;render();scrollTo(0,0)});
+
+/* arranque: primeiro saber de quem é a conta, só depois abrir os dados */
+const hot=window.claude&&claude.hot;let saved=null;
+hot?.snapshot?.(()=>known?{open,adding,day,cy,cm,draft:open&&S.get(open)&&!S.get(open).nums.length?S.get(open):null,t:$('ptext').value,o:$('pord').value,p:$('pdet').open,n:typed?$('nome').value:null,b:$('bin').value}:saved||{});
+hot?.ready?.(d=>{saved=d;if(known)restore()});
+function restore(){const d=saved;saved=null;if(!d||!d.day)return;({day,cy,cm,adding}=d);open=d.open;const c=d.draft&&clean(d.draft.id,d.draft);if(c&&!S.has(c.id)){S.set(c.id,c);compute()}
+  $('ptext').value=d.t||'';$('pord').value=d.o||'a';$('pdet').open=!!d.p;$('bin').value=d.b||'';if(typeof d.n==='string'){typed=true;$('nome').value=d.n}render()}
+compute();render();
+(async()=>{
+  const slow=setTimeout(()=>{stale=true;if(known)ready=true;compute();render()},10000);
+  const lost=()=>{clearTimeout(slow);offline=true;stale=false;ready=true;compute();render()};
+  let user=null;
+  try{if(window.claude&&claude.use){user=await claude.use('user');if(user)me=await user.me()}}catch{}
+  // Sem resposta sobre a pessoa, volta à última conta usada neste navegador.
+  let suffix=me.isOwner?'':':'+(me.id||'visitante');
+  if(user)store.set(WHO,me.isOwner?'dono':suffix);
+  else{const w=store.get(WHO);if(w==='dono'){suffix='';me={...me,isOwner:true}}else if(w)suffix=w}
+  if(!me.isOwner)PATH='data/users/'+me.id;
+  openAccount(suffix);
+  if(stale)ready=true;render();
+  try{db=window.claude&&claude.use?await claude.use('db'):null}catch{}
+  if(!db||(!me.isOwner&&!me.id))return lost();
+  db.collection(PATH).onSnapshot(q=>{
+    const keep=[...S.values()].filter(s=>!s.nums.length);
+    S.clear();RO.clear();for(const d of q.docs){if(d.id.startsWith(RD)){const c=cleanR(d.id.slice(RD.length),d.data());if(c)RO.set(c.id,c);continue}if(d.id===PERFIL){nome=cleanName(d.data())||'';continue}const c=clean(d.id,d.data());if(c)S.set(d.id,c)}
+    for(const s of keep)if(!S.has(s.id)&&(s.id===active||s.id===open))S.set(s.id,s);
+    // Primeira visita de outra pessoa: criar o perfil mostra logo se ela pode guardar na conta ou só no aparelho.
+    if(!me.isOwner&&!q.metadata.fromCache&&!offline&&!(PERFIL in dirty)&&!q.docs.some(d=>d.id===PERFIL))dirty[PERFIL]={nome};
+    applyDirty();
+    if(!q.metadata.fromCache){clearTimeout(slow);stale=false;ready=true}
+    compute();render();sync();
+  },lost);
+})();
+}
+</script></body></html>
