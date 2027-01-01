@@ -29,19 +29,22 @@ class Paginas {
     private final File nova;
     // Conteúdo da versão descarregada, em memória para a troca seguinte não apagar o que está em uso.
     private final Map<String, byte[]> emUso = new HashMap<String, byte[]>();
-    private boolean usarNova;
+    // Fixada na abertura: a pasta "pagina" pode entretanto receber uma versão mais recente.
+    private final int emUsoVersao;
     private volatile int apkPublicado;
 
     Paginas(Context c, String origem) {
         ctx = c.getApplicationContext();
         this.origem = origem;
         nova = new File(ctx.getFilesDir(), "pagina");
-        if (versao(nova) > versaoDoApk()) {
+        int v = versaoDoApk();
+        if (versao(nova) > v) {
             try {
                 for (String nome : TROCAVEIS) emUso.put(nome, ler(new FileInputStream(new File(nova, nome))));
-                usarNova = true;
+                v = versao(nova);
             } catch (IOException e) { emUso.clear(); }
         }
+        emUsoVersao = v;
     }
 
     /** Abre um ficheiro da página, ou null se não existir. */
@@ -53,7 +56,7 @@ class Paginas {
         } catch (IOException e) { return null; }
     }
 
-    int versaoAtual() { return usarNova ? versao(nova) : versaoDoApk(); }
+    int versaoAtual() { return emUsoVersao; }
 
     /** Há uma versão descarregada, mais recente do que a que está a ser mostrada. */
     boolean pendente() { return versao(nova) > versaoAtual(); }
