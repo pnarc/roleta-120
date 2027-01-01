@@ -20,16 +20,22 @@ fecha(){ adb shell am force-stop pt.roleta120.app; sleep 2; }
 poe(){ adb shell rm -rf $D/pagina; adb push $1 $D/pagina >/dev/null; adb shell "U=\$(stat -c %u $D); chown -R \$U:\$U $D/pagina; chmod 700 $D/pagina; restorecon -R $D/pagina"; }
 conta(){ tapt Conta; sleep 2; adb shell input swipe 500 1800 500 300; adb shell input swipe 500 1800 500 300; sleep 2; }
 cab(){ ui | tr '~' '\n' | grep -iE 'vers|atualiz|rodada|APK' | tr '\n' '~'; }
-adb install teste.apk; adb shell svc wifi disable; adb shell svc data disable; sleep 3
-abre; ui >/dev/null; tapt 17; sleep 3; n 1_registado "$(cab)"; fecha
-poe p5; abre; ui >/dev/null; conta; n 2_v5_sem_rede "$(cab)"
-adb shell svc wifi enable; adb shell svc data enable; sleep 20
-tapt "Procurar atualização"; sleep 12; n 3_apk12_procurar "$(cab)"
-fecha; abre; ui >/dev/null; n 4_reaberta "$(cab)"; conta; n 5_reaberta_conta "$(cab)"; fecha
-adb install -r t13p5.apk; adb shell svc wifi disable; adb shell svc data disable; sleep 3
-poe p6; abre; ui >/dev/null; conta; n 6_apk13_v6_sem_rede "$(cab)"
-adb shell svc wifi enable; adb shell svc data enable; sleep 20
-tapt "Procurar atualização"; sleep 14; ui >/dev/null; n 7_apk13_procurar "$(cab)"; conta; n 8_apk13_conta "$(cab)"; fecha
-adb install -r t13.apk; abre; ui >/dev/null; n 9_final "$(ui)"; conta; n 10_final_conta "$(cab)"
+
+n(){ echo "$1 | $(echo "$2" | tr '\n' ' ' | cut -c1-250)" >> res.txt; }
+# espera que o teclado da app apareça
+abre(){ adb shell am start -W -n pt.roleta120.app/.MainActivity >/dev/null; for i in $(seq 1 12); do sleep 4; ui | grep -q 'Que número saiu' && break; done; sleep 2; ui >/dev/null; }
+conta(){ ui >/dev/null; tapt Conta; sleep 3; adb shell input swipe 500 1800 500 300; adb shell input swipe 500 1800 500 300; sleep 2; }
+net(){ adb shell svc wifi $1; adb shell svc data $1; sleep ${2:-4}; }
+net disable
+n inst12 "$(adb install teste.apk 2>&1)"
+abre; tapt 17; sleep 3; n 1_registado "$(cab)"; fecha
+n inst13p5 "$(adb install -r t13p5.apk 2>&1)"
+poe p6; abre; n 2_jogar "$(cab)"; conta; n 3_apk13_v6 "$(cab)"
+net enable 20; ui >/dev/null
+tapt "Procurar atualização"; sleep 14; n 4_procurar "$(cab)"; conta; n 5_conta "$(cab)"; tapt Jogar; n 6_jogar "$(cab)"; fecha
+n inst13 "$(adb install -r t13.apk 2>&1)"
+abre; n 7_final_jogar "$(cab)"; conta; n 8_final_conta "$(cab)"
+n ficheiros "$(adb shell "ls $D/pagina; cut -c1-20 $D/pagina/versao.json")"
 n erros "$(adb logcat -d | grep -E 'FATAL|chromium.*CONSOLE' | tail -5)"
+echo "::notice title=resultado::$(sed 's/$/%0A/' res.txt | tr -d '\n')"
 exit 0
